@@ -380,6 +380,8 @@ input:focus, select:focus { border-color: var(--azulejo); outline: none; box-sha
 }
 a.etiqueta:hover { border-color: var(--azulejo); color: var(--azulejo); }
 .etiqueta.ativa { background: var(--azulejo); border-color: var(--azulejo); color: var(--sobre-azulejo); }
+/* Sem esta regra, a.etiqueta:hover (mais específica) pinta o texto de azul sobre o fundo azul. */
+a.etiqueta.ativa:hover { background: var(--azulejo-forte); border-color: var(--azulejo-forte); color: var(--sobre-azulejo); }
 
 .resultados-cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: baseline; margin-bottom: 1.25rem; }
 

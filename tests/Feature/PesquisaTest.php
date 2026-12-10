@@ -50,6 +50,26 @@ class PesquisaTest extends TestCase
         $this->get(route('seccao', ['seccao' => 'cartazes']))->assertSee($cartaz->ref)->assertDontSee($foto50->ref);
     }
 
+    public function test_ordem_aleatoria_estavel_entre_paginas(): void
+    {
+        $refs = Peca::factory()->count(30)->create()->pluck('ref')->sort()->values();
+
+        $pagina1 = $this->get(route('arquivo', ['ordem' => 123]))->viewData('pecas');
+        $pagina2 = $this->get(route('arquivo', ['ordem' => 123, 'page' => 2]))->viewData('pecas');
+
+        // As duas páginas juntas têm todas as peças, sem repetições.
+        $vistas = $pagina1->pluck('ref')->merge($pagina2->pluck('ref'));
+        $this->assertCount(30, $vistas);
+        $this->assertEquals($refs, $vistas->sort()->values());
+
+        // A mesma semente dá a mesma ordem; a ligação seguinte leva a semente.
+        $this->assertEquals($pagina1->pluck('ref'), $this->get(route('arquivo', ['ordem' => 123]))->viewData('pecas')->pluck('ref'));
+        $this->assertStringContainsString('ordem=123', $pagina1->nextPageUrl());
+
+        // Outra semente baralha de outra forma.
+        $this->assertNotEquals($pagina1->pluck('ref'), $this->get(route('arquivo', ['ordem' => 456]))->viewData('pecas')->pluck('ref'));
+    }
+
     public function test_pecas_por_publicar_nao_aparecem(): void
     {
         $peca = Peca::factory()->porPublicar()->create(['titulo' => 'Escondida de exemplo']);

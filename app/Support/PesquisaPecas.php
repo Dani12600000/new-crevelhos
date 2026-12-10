@@ -8,7 +8,11 @@ use App\Models\Peca;
 use App\Models\Tema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * Filtros do arquivo: texto livre, tipo, década e tema, opcionalmente
@@ -28,6 +32,9 @@ class PesquisaPecas
 
     public ?Seccao $seccao = null;
 
+    /** Semente da ordem aleatória (ver resultados()). */
+    public int $semente = 1;
+
     public static function doPedido(Request $request, ?Seccao $seccao = null): self
     {
         $pesquisa = new self;
@@ -45,6 +52,9 @@ class PesquisaPecas
         if ($slug = $request->query('tema')) {
             $pesquisa->tema = Tema::where('slug', (string) $slug)->first();
         }
+
+        $ordem = (string) $request->query('ordem');
+        $pesquisa->semente = preg_match('/^\d{1,9}$/', $ordem) ? (int) $ordem : random_int(1, 999_999_999);
 
         return $pesquisa;
     }
@@ -94,15 +104,28 @@ class PesquisaPecas
         return $query;
     }
 
-    public function resultados(int $porPagina = 24)
+    /**
+     * Peças por ordem aleatória. A semente vai nas ligações da paginação
+     * (?ordem=...), para que as páginas seguintes usem o mesmo baralho e
+     * nenhuma peça se repita nem fique de fora. Sem semente no URL (ao
+     * entrar ou ao fazer refresh na primeira página) baralha de novo.
+     */
+    public function resultados(int $porPagina = 24): LengthAwarePaginator
     {
-        return $this->consulta()
-            ->with('temas')
-            ->orderByRaw('decada is null')
-            ->orderBy('decada')
-            ->orderBy('ref')
-            ->paginate($porPagina)
-            ->withQueryString();
+        $ids = $this->consulta()->orderBy('pecas.id')->pluck('pecas.id')->all();
+        $ids = (new Randomizer(new Mt19937($this->semente)))->shuffleArray($ids);
+
+        $pagina = Paginator::resolveCurrentPage();
+        $fatia = array_slice($ids, ($pagina - 1) * $porPagina, $porPagina);
+        $posicao = array_flip($fatia);
+
+        $pecas = Peca::with('temas')->findMany($fatia)
+            ->sortBy(fn (Peca $peca) => $posicao[$peca->id])
+            ->values();
+
+        return (new LengthAwarePaginator($pecas, count($ids), $porPagina, $pagina, [
+            'path' => Paginator::resolveCurrentPath(),
+        ]))->withQueryString()->appends('ordem', $this->semente);
     }
 
     /** @return array<int|string, int> década => número de peças (com os outros filtros aplicados) */

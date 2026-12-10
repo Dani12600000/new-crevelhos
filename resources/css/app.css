@@ -512,3 +512,62 @@ a.etiqueta:hover { border-color: var(--azulejo); color: var(--azulejo); }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* ------------------------------------------------------------ página 404 */
+
+.pagina-perdida {
+    display: grid; gap: 2.5rem; align-items: center;
+    padding-block: 1rem 0;
+}
+@media (min-width: 860px) {
+    .pagina-perdida { grid-template-columns: minmax(260px, 5fr) 7fr; gap: 4rem; }
+}
+
+/* Uma prova em papel vazia, ligeiramente torta, presa com fita-cola. */
+.prova-perdida { margin: 0.5rem 0.75rem 0; max-width: 400px; justify-self: center; width: calc(100% - 1.5rem); position: relative; }
+.prova-perdida .prova { transform: rotate(-3deg); padding-bottom: 0.2rem; }
+.prova-perdida::before {
+    content: ''; position: absolute; z-index: 1; top: -0.8rem; left: 50%;
+    width: 7rem; height: 1.6rem; transform: translateX(-50%) rotate(2deg);
+    background: rgb(240 228 190 / 0.75); box-shadow: 0 1px 2px rgb(40 30 10 / 0.15);
+}
+.moldura-vazia {
+    aspect-ratio: 4 / 5; position: relative; display: grid; place-items: center;
+    border: 2px dashed #b9b2a2; color: #7a746a;
+    background:
+        repeating-linear-gradient(45deg, transparent 0 14px, rgb(29 79 158 / 0.05) 14px 15px),
+        #f1ede3;
+}
+.numero-erro {
+    font-family: 'Alegreya', Georgia, serif; font-weight: 700;
+    font-size: clamp(4rem, 3rem + 5vw, 6.5rem); letter-spacing: 0.04em;
+    color: #c9c2b2;
+}
+.marca-numero-vazia {
+    position: absolute; top: 14%; right: 14%;
+    width: 2.6rem; height: 2.6rem; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 2px solid #fff; background: #1d4f9e; color: #fff;
+    font-weight: 700; font-size: 1.2rem; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+.prova-perdida .legenda-peca { text-align: center; padding-bottom: 0.6rem; }
+
+.texto-perdida h1 { margin-top: 0.35rem; }
+.texto-perdida > .ref { text-transform: uppercase; }
+.texto-perdida .ficha { margin-block: 1.5rem; }
+.texto-perdida .endereco { overflow-wrap: anywhere; }
+.pesquisa-perdida { margin-bottom: 1rem; }
+.caminhos-perdida { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .prova-perdida .prova { transition: transform 0.4s ease; }
+    .prova-perdida:hover .prova { transform: rotate(-1deg); }
+}
+@media (max-width: 859px) {
+    /* No telemóvel a moldura fica pequena, para a mensagem aparecer logo. */
+    .pagina-perdida { gap: 1.5rem; }
+    .prova-perdida { max-width: 220px; }
+    .moldura-vazia { aspect-ratio: 5 / 4; }
+    .numero-erro { font-size: 3.25rem; }
+    .marca-numero-vazia { width: 2rem; height: 2rem; font-size: 1rem; }
+}

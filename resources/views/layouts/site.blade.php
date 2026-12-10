@@ -58,7 +58,7 @@
                     <ul>
                         @foreach ($menu as $rota => $nome)
                             <li>
-                                <a href="{{ route($rota) }}" @if (request()->routeIs($rota) || ($rota === 'arquivo' && request()->routeIs('seccao', 'peca'))) aria-current="page" @endif>{{ $nome }}</a>
+                                <a href="{{ route($rota) }}" @if (! $__env->hasSection('sem-menu-ativo') && (request()->routeIs($rota) || ($rota === 'arquivo' && request()->routeIs('seccao', 'peca')))) aria-current="page" @endif>{{ $nome }}</a>
                             </li>
                         @endforeach
                     </ul>

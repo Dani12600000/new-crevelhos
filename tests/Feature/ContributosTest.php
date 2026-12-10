@@ -326,6 +326,38 @@ class ContributosTest extends TestCase
         $this->get("/admin/pecas/{$marcacao->peca->ref}/marcacoes")->assertOk()->assertSee('Justificação de exemplo');
     }
 
+    // ------------------------------------------------------------ RGPD: contactos
+
+    public function test_contactos_sao_apagados_ao_fim_de_6_meses(): void
+    {
+        $marcacao = Marcacao::factory()->create();
+        $base = ['marcacao_id' => $marcacao->id, 'nome_sugerido' => 'Nome de exemplo', 'contacto' => 'exemplo@exemplo.pt'];
+
+        $this->travelTo(now()->subMonths(7));
+        $sugestaoAntiga = Sugestao::create($base);
+        $memoriaAntiga = Comentario::create(['peca_id' => $marcacao->peca_id, 'texto' => 'Memória de exemplo', 'contacto' => 'exemplo@exemplo.pt']);
+        $this->travelBack();
+
+        $sugestaoRecente = Sugestao::create($base);
+        $pedidoResolvidoHaMuito = PedidoRemocao::create([
+            'requerente' => 'Requerente de exemplo', 'contacto' => 'exemplo@exemplo.pt', 'pedido' => 'Pedido de exemplo',
+            'data_pedido' => now()->subYear(), 'data_resolucao' => now()->subMonths(7),
+        ]);
+        $pedidoAberto = PedidoRemocao::create([
+            'requerente' => 'Requerente de exemplo', 'contacto' => 'exemplo@exemplo.pt', 'pedido' => 'Pedido de exemplo',
+            'data_pedido' => now()->subYear(),
+        ]);
+
+        $this->artisan('crevelhos:apagar-contactos')->assertSuccessful();
+
+        $this->assertNull($sugestaoAntiga->fresh()->contacto);
+        $this->assertSame('Nome de exemplo', $sugestaoAntiga->fresh()->nome_sugerido, 'Só se apaga o contacto.');
+        $this->assertNull($memoriaAntiga->fresh()->contacto);
+        $this->assertNull($pedidoResolvidoHaMuito->fresh()->contacto);
+        $this->assertSame('exemplo@exemplo.pt', $sugestaoRecente->fresh()->contacto);
+        $this->assertSame('exemplo@exemplo.pt', $pedidoAberto->fresh()->contacto, 'Pedidos por resolver mantêm o contacto.');
+    }
+
     // ------------------------------------------------------------ limite por IP
 
     public function test_limite_de_envios_por_ip(): void

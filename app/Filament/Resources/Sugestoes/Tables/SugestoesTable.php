@@ -24,14 +24,30 @@ class SugestoesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['marcacao.peca', 'marcacao.pessoa']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['marcacao.peca', 'marcacao.pessoa', 'contestaPessoa']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 ViewColumn::make('recorte')->label('')->view('filament.colunas.recorte'),
                 TextColumn::make('marcacao.peca.ref')->label('Peça')->fontFamily(FontFamily::Mono)->searchable(),
                 TextColumn::make('marcacao.numero')->label('N.º'),
-                TextColumn::make('nome_sugerido')->label('Nome sugerido')->searchable()->weight('bold'),
+                TextColumn::make('nome_sugerido')
+                    ->label('Nome sugerido')
+                    ->searchable()
+                    ->weight('bold')
+                    ->formatStateUsing(fn (Sugestao $record, string $state) => $record->alcunha_sugerida ? "{$state} ({$record->alcunha_sugerida})" : $state)
+                    // O "como sabe?" de quem sugeriu, por baixo do nome.
+                    ->description(fn (Sugestao $record) => $record->justificacao ? '«'.str($record->justificacao)->limit(120).'»' : null)
+                    ->wrap(),
+                TextColumn::make('contestaPessoa.nome')
+                    ->label('Contesta')
+                    ->badge()
+                    ->color('danger')
+                    ->placeholder('—')
+                    ->tooltip('Quem sugeriu acha que o número não é esta pessoa')
+                    ->toggleable(),
                 TextColumn::make('marcacao.pessoa.nome')->label('Já ligado a')->placeholder('ninguém')->toggleable(),
+                TextColumn::make('autor_nome')->label('Quem sugeriu')->placeholder('—')->searchable()->toggleable(),
+                TextColumn::make('contacto')->label('Contacto')->placeholder('—')->searchable()->toggleable(),
                 IconColumn::make('conflito')
                     ->label('Conflito')
                     ->state(fn (Sugestao $record) => $record->estado === EstadoSugestao::Pendente && $record->marcacao->temSugestoesEmConflito())
@@ -82,6 +98,6 @@ class SugestoesTable
                 EditAction::make()->iconButton(),
             ])
             ->emptyStateHeading('Sem sugestões')
-            ->emptyStateDescription('As sugestões registam-se na página "Marcar pessoas" de cada fotografia.');
+            ->emptyStateDescription('As sugestões chegam pelo site ("Sabe quem é?") ou registam-se na página "Marcar pessoas" de cada fotografia.');
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\PedidosRemocao\Schemas;
 
+use App\Enums\Origem;
 use App\Models\Marcacao;
+use App\Models\Peca;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -21,6 +23,12 @@ class PedidoRemocaoForm
                     TextInput::make('requerente')->label('Quem pediu')->required()->maxLength(255),
                     TextInput::make('contacto')->label('Contacto')->maxLength(255),
                     DatePicker::make('data_pedido')->label('Data do pedido')->native(false)->displayFormat('d/m/Y')->default(now())->required(),
+                    Select::make('origem')->label('De onde veio')->options(Origem::class)->default(Origem::Email),
+                    Select::make('peca_id')
+                        ->label('Peça')
+                        ->relationship('peca', 'ref')
+                        ->getOptionLabelFromRecordUsing(fn (Peca $record) => $record->ref.' · '.$record->titulo_exibicao)
+                        ->searchable(['ref', 'titulo']),
                     Select::make('pessoa_id')
                         ->label('Pessoa')
                         ->relationship('pessoa', 'nome')

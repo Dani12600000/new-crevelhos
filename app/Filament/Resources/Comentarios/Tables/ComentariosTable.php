@@ -26,6 +26,7 @@ class ComentariosTable
                 TextColumn::make('peca.ref')->label('Peça')->fontFamily(FontFamily::Mono)->searchable(),
                 TextColumn::make('texto')->label('Texto')->limit(80)->wrap()->searchable(),
                 TextColumn::make('autor')->label('Autor')->placeholder('Anónimo')->searchable(),
+                TextColumn::make('contacto')->label('Contacto')->placeholder('—')->searchable()->toggleable(),
                 TextColumn::make('origem')->label('Origem')->badge()->color('gray'),
                 TextColumn::make('data')->label('Data')->date('d/m/Y')->sortable(),
                 ToggleColumn::make('publicado')->label('Publicada'),

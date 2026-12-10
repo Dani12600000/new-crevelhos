@@ -3,16 +3,20 @@
 namespace Tests\Feature;
 
 use App\Enums\EstadoSugestao;
+use App\Enums\Papel;
 use App\Enums\Origem;
 use App\Enums\TipoPeca;
+use App\Filament\Widgets\ResumoArquivo;
 use App\Models\Comentario;
 use App\Models\Marcacao;
 use App\Models\Peca;
 use App\Models\PedidoRemocao;
 use App\Models\Pessoa;
 use App\Models\Sugestao;
+use App\Models\User;
 use App\Support\AntiSpam;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Contributos enviados pelo site: tudo entra como pendente e nada fica público sem revisão. */
@@ -280,6 +284,46 @@ class ContributosTest extends TestCase
         ]))->assertSessionHasErrors('peca');
 
         $this->assertSame(0, PedidoRemocao::count());
+    }
+
+    // ------------------------------------------------------------ backoffice
+
+    public function test_backoffice_mostra_o_que_chegou_pelo_site(): void
+    {
+        $this->actingAs(User::factory()->create(['papel' => Papel::Editor]));
+
+        $pessoa = Pessoa::factory()->create(['nome' => 'Pessoa de exemplo']);
+        $peca = Peca::factory()->create(['ficheiro' => 'pecas/exemplo/original.jpg']); // o editor de marcações precisa de imagem
+        $marcacao = Marcacao::factory()->for($peca)->for($pessoa)->create();
+        $sugestao = Sugestao::create([
+            'marcacao_id' => $marcacao->id,
+            'nome_sugerido' => 'Nome de exemplo',
+            'justificacao' => 'Justificação de exemplo',
+            'autor_nome' => 'Autor de exemplo',
+            'contacto' => 'exemplo@exemplo.pt',
+            'contesta_pessoa_id' => $pessoa->id,
+            'fonte' => Origem::Site,
+        ]);
+        Comentario::create(['peca_id' => $marcacao->peca_id, 'texto' => 'Memória de exemplo', 'contacto' => 'memoria@exemplo.pt', 'origem' => Origem::Site]);
+        PedidoRemocao::create([
+            'requerente' => 'Requerente de exemplo',
+            'contacto' => 'pedido@exemplo.pt',
+            'origem' => Origem::Site,
+            'data_pedido' => today(),
+            'peca_id' => $marcacao->peca_id,
+            'pedido' => 'Pedido de exemplo',
+        ]);
+
+        $this->get('/admin/sugestoes')->assertOk()
+            ->assertSee('Justificação de exemplo')
+            ->assertSee('Autor de exemplo')
+            ->assertSee('exemplo@exemplo.pt');
+        $this->get("/admin/sugestoes/{$sugestao->id}/edit")->assertOk()->assertSee('Quem sugeriu');
+        $this->get('/admin/comentarios')->assertOk()->assertSee('memoria@exemplo.pt');
+        $this->get('/admin/pedidos-remocao')->assertOk()->assertSee('pedido@exemplo.pt')->assertSee($marcacao->peca->ref);
+        // Os widgets do painel carregam em diferido (lazy): testa-se o widget diretamente.
+        Livewire::test(ResumoArquivo::class)->assertSee('Pedidos de remoção por resolver')->assertSee('1 chegou pelo site');
+        $this->get("/admin/pecas/{$marcacao->peca->ref}/marcacoes")->assertOk()->assertSee('Justificação de exemplo');
     }
 
     // ------------------------------------------------------------ limite por IP

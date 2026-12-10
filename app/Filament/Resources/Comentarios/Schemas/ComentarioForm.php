@@ -30,13 +30,17 @@ class ComentarioForm
                         ->columnSpanFull(),
                     Textarea::make('texto')
                         ->label('Texto')
-                        ->helperText('Transcreva como está na folha. Corrija só a ortografia evidente.')
+                        ->helperText('Transcreva como está na folha. Corrija só a ortografia evidente. Nas memórias enviadas pelo site, confirme que não há nada ofensivo nem dados pessoais de terceiros antes de publicar.')
                         ->rows(6)
                         ->required()
                         ->columnSpanFull(),
                     TextInput::make('autor')->label('Quem escreveu')->maxLength(255)->placeholder('Anónimo'),
                     Select::make('origem')->label('De onde veio')->options(Origem::class)->default(Origem::Folha)->required(),
                     DatePicker::make('data')->label('Data')->native(false)->displayFormat('d/m/Y')->default(now()),
+                    TextInput::make('contacto')
+                        ->label('Contacto de quem escreveu')
+                        ->maxLength(255)
+                        ->helperText('Nunca aparece no site. É apagado automaticamente ao fim de 6 meses.'),
                 ]),
                 Section::make()->columnSpan(['lg' => 1])->schema([
                     Toggle::make('publicado')

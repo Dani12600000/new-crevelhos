@@ -15,7 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
 
-/** Memórias transcritas da folha do café. Só aparecem no site depois de publicadas. */
+/** Memórias transcritas da folha do café ou enviadas pelo site. Só aparecem no site depois de publicadas. */
 class ComentarioResource extends Resource
 {
     protected static ?string $model = Comentario::class;

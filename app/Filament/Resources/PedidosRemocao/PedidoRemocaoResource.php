@@ -37,6 +37,12 @@ class PedidoRemocaoResource extends Resource
         return $porResolver > 0 ? (string) $porResolver : null;
     }
 
+    /** Pedidos de remoção são para tratar logo (RGPD). */
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return PedidoRemocaoForm::configure($schema);

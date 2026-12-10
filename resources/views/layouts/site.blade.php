@@ -19,6 +19,9 @@
     <title>{{ $tituloPagina ? $tituloPagina.' · '.$nomeSite : $nomeSite }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit($descricao, 160) }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @endif
     <meta property="og:site_name" content="{{ $nomeSite }}">
     <meta property="og:title" content="{{ $tituloPagina ?: $nomeSite }}">
     <meta property="og:description" content="{{ \Illuminate\Support\Str::limit($descricao, 200) }}">
@@ -73,6 +76,10 @@
     </header>
 
     <main id="conteudo">
+        {{-- Demasiados envios na última hora (RateLimiter "contributos"). --}}
+        @error('contributo')
+            <div class="contentor"><p class="erro-caixa" role="alert">{{ $message }}</p></div>
+        @enderror
         @yield('conteudo')
     </main>
 

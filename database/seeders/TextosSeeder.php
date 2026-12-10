@@ -12,16 +12,20 @@ use Illuminate\Database\Seeder;
  */
 class TextosSeeder extends Seeder
 {
+    public const QUEM_E_QUEM = '<p>Estas pessoas ainda estão por identificar. Se reconhecer alguém, carregue em «Sei quem é» e diga-nos o nome. Também pode escrever na folha do café.</p>';
+
+    public const PRIVACIDADE_SITE = '<p>O site não tem contas. Quem quiser pode sugerir nomes, partilhar memórias ou pedir uma remoção pelos formulários, mas nada aparece sem ser revisto. O site não usa cookies de publicidade nem de estatísticas. As letras do site estão alojadas no próprio servidor.</p>';
+
     public function run(): void
     {
         $iniciais = [
             'email_contacto' => 's.r.casaisrevelhos@gmail.com',
             'rodape' => 'Projeto da Sociedade Recreativa Pró Casais de Revelhos, com a Câmara Municipal de Abrantes (Finaabrantes) e o Centro de Informática e Sistemas do IPT.',
             'frase_folha' => 'Reconhece alguém nesta fotografia? Escreva o número e o nome. Conte-nos também o que se lembra.',
-            'quem_e_quem' => '<p>Estas pessoas ainda estão por identificar. Se reconhecer alguém, diga-nos o número e a referência da fotografia: na folha do café ou por email.</p>',
+            'quem_e_quem' => self::QUEM_E_QUEM,
             'privacidade' => implode("\n", [
                 '<p>Este arquivo guarda fotografias, documentos e nomes de pessoas reais da aldeia, algumas ainda vivas. Os nomes só aparecem no site depois de confirmados no backoffice por um editor da Sociedade Recreativa.</p>',
-                '<p>O site não tem contas, formulários nem comentários públicos, e não usa cookies de publicidade nem de estatísticas. As letras do site estão alojadas no próprio servidor.</p>',
+                self::PRIVACIDADE_SITE,
                 '<p>Se aparece numa fotografia, ou é familiar de alguém que aparece, pode pedir que o nome seja corrigido ou retirado, ou que a fotografia deixe de estar visível.</p>',
             ]),
         ];

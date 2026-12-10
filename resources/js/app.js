@@ -2,6 +2,7 @@
  * JavaScript do site público. Pequeno de propósito:
  *  - escolher o tema (automático / claro / escuro);
  *  - mostrar o nome ao tocar num número da fotografia;
+ *  - abrir o "Sabe quem é?" num diálogo;
  *  - esconder e mostrar os números.
  */
 
@@ -68,6 +69,75 @@ document.querySelectorAll('[data-mais-filtros]').forEach((bloco) => {
     computador.addEventListener('change', ajustar);
 });
 
+// ------------------------------------------------------------ "Sabe quem é?"
+
+// Sem JavaScript (ou num navegador sem <dialog>), os links abrem a página do número.
+// Com JavaScript, abrem um diálogo com o formulário, por cima da fotografia.
+const dialogo = document.querySelector('[data-dialogo-identificar]');
+let abrirIdentificacao = () => false;
+
+if (dialogo && typeof dialogo.showModal === 'function') {
+    const formulario = dialogo.querySelector('form');
+    const titulo = dialogo.querySelector('[data-dialogo-titulo]');
+    const contesta = dialogo.querySelector('[data-dialogo-contesta]');
+    const nomePessoa = dialogo.querySelector('[data-dialogo-pessoa]');
+    const recorte = dialogo.querySelector('[data-dialogo-recorte]');
+
+    const abrir = (ligacao) => {
+        const numero = ligacao.dataset.identificar;
+        const pessoa = ligacao.dataset.pessoa || '';
+
+        // Outro número: começa com o formulário limpo.
+        if (formulario.dataset.numero !== numero) formulario.reset();
+        formulario.dataset.numero = numero;
+        formulario.action = ligacao.dataset.acao;
+
+        titulo.textContent = pessoa ? `Não é ${pessoa}?` : `Sabe quem é o número ${numero}?`;
+        nomePessoa.textContent = pessoa;
+        contesta.hidden = !pessoa;
+
+        const modelo = document.querySelector(`template[data-recorte-numero="${numero}"]`);
+        recorte.replaceChildren(modelo ? modelo.content.cloneNode(true) : '');
+
+        dialogo.showModal();
+    };
+
+    document.querySelectorAll('[data-identificar]').forEach((ligacao) => {
+        ligacao.addEventListener('click', (evento) => {
+            evento.preventDefault();
+            abrir(ligacao);
+        });
+    });
+
+    abrirIdentificacao = (numero) => {
+        const ligacao = document.querySelector(`[data-identificar="${numero}"]`);
+        if (!ligacao) return false;
+        abrir(ligacao);
+        return true;
+    };
+
+    dialogo.querySelector('[data-fechar-dialogo]').addEventListener('click', () => dialogo.close());
+    // Tocar fora do diálogo (no fundo escuro) também fecha.
+    dialogo.addEventListener('click', (evento) => evento.target === dialogo && dialogo.close());
+}
+
+// ------------------------------------------------------------ formulários
+
+// A caixa "autorizo que guardem o contacto" só aparece quando há um contacto escrito.
+document.querySelectorAll('input[data-contacto]').forEach((campo) => {
+    const caixa = campo.closest('form').querySelector('[data-autorizo]');
+    if (!caixa) return;
+    const ajustar = () => {
+        caixa.hidden = campo.value.trim() === '' && !caixa.querySelector('.erro');
+    };
+    ajustar();
+    campo.addEventListener('input', ajustar);
+    campo.closest('form').addEventListener('reset', () => setTimeout(ajustar));
+});
+
+// Depois de enviar, o agradecimento recebe o foco para os leitores de ecrã o lerem.
+document.querySelector('[data-aviso-ok]')?.focus({ preventScroll: true });
+
 // ------------------------------------------------------------ números na fotografia
 
 // Desloca o balão com o nome para não sair pelas margens do ecrã.
@@ -93,8 +163,15 @@ document.querySelectorAll('[data-imagem-marcada]').forEach((caixa) => {
         numero.addEventListener('mouseenter', () => encaixarBalao(numero));
         numero.addEventListener('focus', () => encaixarBalao(numero));
         numero.addEventListener('click', (evento) => {
-            encaixarBalao(numero);
             evento.stopPropagation();
+
+            // Número por identificar: abre logo o "Sabe quem é?".
+            if (numero.classList.contains('por-identificar') && abrirIdentificacao(numero.dataset.numero)) {
+                fecharTodos(null);
+                return;
+            }
+
+            encaixarBalao(numero);
             const aberto = numero.getAttribute('aria-expanded') === 'true';
             fecharTodos(numero);
             numero.setAttribute('aria-expanded', aberto ? 'false' : 'true');

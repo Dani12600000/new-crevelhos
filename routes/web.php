@@ -2,6 +2,7 @@
 
 use App\Enums\Seccao;
 use App\Http\Controllers\ArquivoController;
+use App\Http\Controllers\ContributoController;
 use App\Http\Controllers\CopiaSegurancaController;
 use App\Http\Controllers\FolhaCafeController;
 use App\Http\Controllers\PecaController;
@@ -10,7 +11,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-// Site público (só de visualização). Os URLs antigos (?pagina=...) são
+// Site público: sem contas; o que as pessoas enviam só aparece depois de revisto. Os URLs antigos (?pagina=...) são
 // redirecionados pelo middleware RedirecionarSiteAntigo.
 
 Route::get('/', [SiteController::class, 'inicio'])->name('inicio');
@@ -24,6 +25,17 @@ Route::get('/arquivo', [ArquivoController::class, 'index'])->name('arquivo');
 Route::get('/peca-ao-acaso', [PecaController::class, 'aoAcaso'])->name('peca.acaso');
 Route::get('/peca/{peca}', [PecaController::class, 'show'])->name('peca');
 Route::get('/pessoa/{pessoa}', [PessoaController::class, 'show'])->name('pessoa');
+
+// Contributos do site: entram como pendentes e são revistos no backoffice.
+// "throttle:contributos" limita os envios por IP (ver AppServiceProvider).
+Route::get('/peca/{peca}/numero/{numero}', [ContributoController::class, 'identificarForm'])
+    ->whereNumber('numero')->name('peca.identificar');
+Route::middleware('throttle:contributos')->group(function () {
+    Route::post('/peca/{peca}/numero/{numero}', [ContributoController::class, 'identificar'])
+        ->whereNumber('numero')->name('peca.identificar.enviar');
+    Route::post('/peca/{peca}/memoria', [ContributoController::class, 'memoria'])->name('peca.memoria');
+    Route::post('/privacidade/pedido', [ContributoController::class, 'remocao'])->name('pedido-remocao');
+});
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');

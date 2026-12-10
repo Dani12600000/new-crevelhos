@@ -47,9 +47,9 @@
                                     <button type="button" class="marca-numero {{ $m->pessoa ? '' : 'por-identificar' }}"
                                             style="left: {{ $m->x }}%; top: {{ $m->y }}%"
                                             data-numero="{{ $m->numero }}" aria-expanded="false"
-                                            aria-label="Número {{ $m->numero }}: {{ $m->pessoa?->nome ?? 'por identificar' }}">
+                                            aria-label="Número {{ $m->numero }}: {{ $m->pessoa?->nome ?? 'por identificar. Sabe quem é?' }}">
                                         {{ $m->numero }}
-                                        <span class="balao" aria-hidden="true">{{ $m->pessoa?->nome ?? 'Por identificar' }}</span>
+                                        <span class="balao" aria-hidden="true">{{ $m->pessoa?->nome ?? 'Por identificar. Sabe quem é?' }}</span>
                                     </button>
                                 @endforeach
                             </div>
@@ -80,26 +80,56 @@
                 @if ($peca->tipo->permiteMarcacoes() && $marcacoes->isNotEmpty())
                     <section class="seccao-pagina" aria-labelledby="titulo-quem">
                         <h2 id="titulo-quem">Quem está na fotografia</h2>
+                        <x-obrigado onde="quem" />
                         <ol class="lista-pessoas">
                             @foreach ($marcacoes as $m)
                                 <li data-linha-numero="{{ $m->numero }}">
                                     <span class="numero {{ $m->pessoa ? '' : 'por-identificar' }}" aria-hidden="true">{{ $m->numero }}</span>
                                     @if ($m->pessoa)
-                                        <a href="{{ route('pessoa', $m->pessoa) }}">{{ $m->pessoa->nome }}</a>
-                                        @if ($m->pessoa->alcunha)<span class="ref">({{ $m->pessoa->alcunha }})</span>@endif
+                                        <span>
+                                            <a href="{{ route('pessoa', $m->pessoa) }}">{{ $m->pessoa->nome }}</a>
+                                            @if ($m->pessoa->alcunha)<span class="ref">({{ $m->pessoa->alcunha }})</span>@endif
+                                            <x-ligacao-identificar :peca="$peca" :marcacao="$m" class="discreto"
+                                                aria-label="Não é {{ $m->pessoa->nome }}? Diga-nos quem é o número {{ $m->numero }}">Não é?</x-ligacao-identificar>
+                                        </span>
                                     @else
-                                        <span>Por identificar. <a href="mailto:{{ $email }}?subject={{ $assunto }}%20%E2%80%94%20n%C3%BAmero%20{{ $m->numero }}">Sabe quem é?</a></span>
+                                        <span>Por identificar. <x-ligacao-identificar :peca="$peca" :marcacao="$m"
+                                            aria-label="Sabe quem é o número {{ $m->numero }}?">Sabe quem é?</x-ligacao-identificar></span>
                                     @endif
                                 </li>
                             @endforeach
                         </ol>
                     </section>
+
+                    {{-- Diálogo do "Sabe quem é?" (o JavaScript preenche o número, o recorte e o endereço). --}}
+                    <dialog class="dialogo" aria-labelledby="dialogo-identificar-titulo" data-dialogo-identificar>
+                        <form class="formulario" method="post" action="">
+                            <div class="dialogo-cabeca">
+                                <div class="recorte-grande" data-dialogo-recorte></div>
+                                <div>
+                                    <h2 id="dialogo-identificar-titulo" data-dialogo-titulo>Sabe quem é?</h2>
+                                    <p data-dialogo-contesta hidden>Está identificado como <strong data-dialogo-pessoa></strong>. Se acha que é outra pessoa, diga-nos quem é.</p>
+                                </div>
+                            </div>
+
+                            @include('contributos._campos-identificar', ['prefixo' => 'dialogo'])
+
+                            <div class="acoes">
+                                <button type="submit" class="botao">Enviar</button>
+                                <button type="button" class="botao secundario" data-fechar-dialogo>Cancelar</button>
+                            </div>
+                        </form>
+                    </dialog>
+                    @foreach ($marcacoes as $m)
+                        <template data-recorte-numero="{{ $m->numero }}"><x-recorte :marcacao="$m" /><span class="numero-cara" aria-hidden="true">{{ $m->numero }}</span></template>
+                    @endforeach
                 @endif
 
                 <section class="seccao-pagina" aria-labelledby="titulo-memorias">
                     <h2 id="titulo-memorias">Memórias</h2>
+                    <x-obrigado onde="memorias" />
                     @if ($peca->comentarios->isEmpty())
-                        <p>Ainda não há memórias sobre esta peça. Lembra-se de alguma coisa? Escreva na folha do café ou para <a href="mailto:{{ $email }}?subject={{ $assunto }}">{{ $email }}</a>.</p>
+                        <p>Ainda não há memórias sobre esta peça. Lembra-se de alguma coisa? Conte-nos aqui em baixo ou escreva na folha do café.</p>
                     @else
                         <ul class="memorias">
                             @foreach ($peca->comentarios as $c)
@@ -111,6 +141,26 @@
                                 </li>
                             @endforeach
                         </ul>
+                    @endif
+
+                    @if ($peca->publicado)
+                        @php $errosMemoria = $errors->getBag('memoria'); @endphp
+                        <form id="partilhar-memoria" class="formulario caixa partilhar-memoria" method="post" action="{{ route('peca.memoria', $peca) }}">
+                            <h3>Partilhe uma memória</h3>
+                            <p class="ajuda">Lembra-se deste dia, deste lugar ou destas pessoas? Conte-nos. A sua memória é lida por alguém da Sociedade Recreativa antes de aparecer aqui.</p>
+                            @if ($errosMemoria->any())
+                                <p class="erro-caixa" role="alert">Falta corrigir alguma coisa no formulário. Veja as mensagens a vermelho.</p>
+                            @endif
+                            @csrf
+                            <x-anti-spam />
+                            <x-campo nome="texto" prefixo="memoria" saco="memoria" tipo="textarea" linhas="5" max="3000" obrigatorio rotulo="A sua memória" />
+                            <x-campo nome="autor" prefixo="memoria" saco="memoria" max="120" autocomplete="name" rotulo="O seu nome"
+                                     ajuda="Aparece por baixo da memória. Se o deixar vazio, aparece «Anónimo»." />
+                            @include('contributos._contacto', ['prefixo' => 'memoria', 'saco' => 'memoria'])
+                            <div class="acoes">
+                                <button type="submit" class="botao">Enviar a memória</button>
+                            </div>
+                        </form>
                     @endif
                 </section>
             </div>
@@ -152,6 +202,10 @@
                 <p style="margin:1.25rem 0 0;font-size:.95rem">
                     Tem uma correção ou mais informação?<br>
                     <a href="mailto:{{ $email }}?subject={{ $assunto }}">Escreva-nos sobre a {{ $peca->ref }}</a>.
+                </p>
+                <p style="margin:1rem 0 0;font-size:.95rem">
+                    Aparece nesta peça e quer ser retirado?<br>
+                    <a href="{{ route('privacidade', ['peca' => $peca->ref]) }}#pedido">Peça aqui para o retirarmos</a>.
                 </p>
             </aside>
         </div>

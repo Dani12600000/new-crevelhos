@@ -1,7 +1,5 @@
 @extends('layouts.site')
 
-@php $email = \App\Models\Texto::valor('email_contacto', 's.r.casaisrevelhos@gmail.com'); @endphp
-
 @section('titulo', 'Quem é quem?')
 @section('descricao', 'Ajude a identificar as pessoas que aparecem nas fotografias antigas de Casais de Revelhos.')
 
@@ -10,7 +8,7 @@
         <header class="cabeca-pagina">
             <h1>Quem é quem?</h1>
             <div class="introducao texto-corrido">
-                {!! \App\Models\Texto::valor('quem_e_quem', '<p>Estas pessoas ainda estão por identificar. Se reconhecer alguém, diga-nos o número e a referência da fotografia: na folha do café ou por email.</p>') !!}
+                {!! \App\Models\Texto::valor('quem_e_quem', '<p>Estas pessoas ainda estão por identificar. Se reconhecer alguém, carregue em «Sei quem é» e diga-nos o nome. Também pode escrever na folha do café.</p>') !!}
             </div>
         </header>
 
@@ -27,7 +25,7 @@
                             <span class="numero-cara" aria-hidden="true">{{ $m->numero }}</span>
                             <p><span class="ref">{{ $m->peca->ref }}</span><br>Número {{ $m->numero }}</p>
                         </a>
-                        <p><a href="mailto:{{ $email }}?subject={{ rawurlencode('Reconheço o número '.$m->numero.' da '.$m->peca->ref) }}">Sei quem é</a></p>
+                        <p><a href="{{ route('peca.identificar', [$m->peca, $m->numero]) }}">Sei quem é</a></p>
                     </li>
                 @endforeach
             </ul>

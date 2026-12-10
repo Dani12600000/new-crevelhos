@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Uma memória sobre uma peça. Nada é público sem ser publicado no backoffice. */
-#[Fillable(['peca_id', 'autor', 'texto', 'origem', 'data', 'foto_folha', 'publicado'])]
+#[Fillable(['peca_id', 'autor', 'contacto', 'texto', 'origem', 'data', 'foto_folha', 'publicado'])]
 class Comentario extends Model
 {
     protected $table = 'comentarios';

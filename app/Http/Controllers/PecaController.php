@@ -20,6 +20,9 @@ class PecaController extends Controller
             'comentarios' => fn ($q) => $q->publicados()->orderBy('data')->orderBy('id'),
         ]);
 
+        // Os recortes das caras precisam da peça: evita uma consulta por número.
+        $peca->marcacoes->each->setRelation('peca', $peca);
+
         $tipos = $peca->tipo->seccao()->tipos();
         $anterior = Peca::publicadas()->dosTipos($tipos)->where('ref', '<', $peca->ref)->orderByDesc('ref')->first();
         $seguinte = Peca::publicadas()->dosTipos($tipos)->where('ref', '>', $peca->ref)->orderBy('ref')->first();

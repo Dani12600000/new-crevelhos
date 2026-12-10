@@ -15,7 +15,7 @@ Renovação do site **Memória Digital de Casais de Revelhos** (crevelhos.ipt.pt
 
 - **Museu com memória coletiva.** As fotografias estão expostas no café da aldeia, cada uma numa mica com uma folha onde as pessoas escrevem comentários e quem aparece na foto.
 - **Identificação por números.** Cada pessoa na foto tem um número (①②③). Quem a reconhece diz quem é, e com o tempo a foto fica toda identificada.
-- **O site é só de visualização.** Não há contas nem comentários públicos. O que se escreve na folha do café é transcrito no backoffice.
+- **Sem contas, e tudo moderado.** O que se escreve na folha do café é transcrito no backoffice. Desde dez. 2026 (a pedido do Dr. Joaquim Pombo) o site também recebe sugestões de nomes ("Sabe quem é?" / "Não é?"), memórias e pedidos de remoção. **Nada do que chega pelo site aparece sem ser revisto no backoffice.**
 - **Cada mica tem um QR code** que abre a página da peça no site.
 - **Backoffice:** edita os **textos e imagens**. O **design fica fixo no código**: nada de page builder.
 
@@ -66,8 +66,8 @@ Bases de dados locais:
 | `acervos` | id, nome | Ex.: Sociedade Recreativa, Arquivo Municipal, Biblioteca Municipal António Botto, Comunidade |
 | `pessoas` | id, nome, alcunha, notas | Cada pessoa tem página própria: "aparece em X fotos" |
 | `marcacoes` | id, peca_id, numero, x (%), y (%), pessoa_id (nullable) | Posição em **percentagem** |
-| `sugestoes` | id, marcacao_id, nome_sugerido, fonte (folha do café, email, conversa), data, estado | Várias sugestões para o mesmo número; o editor aceita uma |
-| `comentarios` | id, peca_id, autor, texto, origem, data, foto_folha (nullable), publicado | Nada é público sem ser publicado no backoffice |
+| `sugestoes` | id, marcacao_id, nome_sugerido, alcunha_sugerida, justificacao, autor_nome, contacto, contesta_pessoa_id, fonte (folha do café, email, conversa, site), data, estado | Várias sugestões para o mesmo número; o editor aceita uma |
+| `comentarios` | id, peca_id, autor, contacto, texto, origem, data, foto_folha (nullable), publicado | Nada é público sem ser publicado no backoffice |
 | `textos` | chave, valor | Textos editáveis: início, sobre, ficha técnica, introdução de cada secção, rodapé, contacto, frase da folha do café |
 | `users` | padrão + papel (admin, editor) | Só backoffice |
 
@@ -239,7 +239,8 @@ Deve incluir:
 
 O arquivo tem **nomes de pessoas reais**, algumas vivas.
 - Nada vai para o site público sem passar pelo backoffice.
-- Página de privacidade e contacto para pedir que alguém seja retirado de uma foto.
+- Página de privacidade com formulário (e email) para pedir que alguém seja retirado de uma foto.
+- Contactos deixados no site: só com autorização, nunca públicos, apagados ao fim de 6 meses.
 - Possibilidade de esconder uma marcação ou pessoa sem a apagar.
 
 ## Plano (8 h/semana, partilhadas com o FAQ do IPT)
@@ -304,6 +305,15 @@ A Sociedade Recreativa vai catalogar as 63 peças (títulos, datas, descrições
 - [x] **`sitemap.xml` e `robots.txt`**, com as páginas públicas, as secções, as peças publicadas e as pessoas visíveis.
 - [x] **Imagem de partilha em JPEG.** O `og:image` usa o WebP, que algumas redes sociais não mostram bem. Gera também uma versão JPEG para partilha.
 - [x] **Registo de pedidos de remoção (RGPD).** Tabela e ecrã no backoffice para registar cada pedido: quem pediu, quando, sobre que pessoa ou marcação, o que se fez e quando.
+
+### 6. Contributos pelo site (pedido do Dr. Joaquim Pombo, 10 dez 2026)
+
+- [x] **"Sabe quem é?" no site.** Tocar num número por identificar na foto, ou no link da lista, abre um diálogo (sem JavaScript, abre a página `/peca/{ref}/numero/{n}`) com nome, alcunha, "como sabe?", nome e contacto opcionais. Nos números identificados há "Não é?", que regista quem estava ligado (`contesta_pessoa_id`). Entra como sugestão pendente com a origem `site`.
+- [x] **Memórias pelo site.** Formulário na página da peça; entram como comentário por publicar.
+- [x] **Pedidos de remoção pelo site.** Formulário na página de Privacidade (`?peca=REF` preenche a referência). **Não esconde nada automaticamente**: fica por resolver no backoffice.
+- [x] **Contra spam, sem captcha:** campo-armadilha, tempo mínimo de 3 s (`App\Support\AntiSpam`) e 30 envios por hora por IP (`RateLimiter` "contributos"). Os robôs recebem o mesmo "obrigado", mas nada é gravado.
+- [x] **Contactos (RGPD):** opcionais (obrigatórios só nos pedidos de remoção), com caixa de autorização, nunca públicos. O `crevelhos:apagar-contactos` apaga-os ao fim de 6 meses (pedidos de remoção: 6 meses depois de resolvidos).
+- [x] **Sem avisos por email:** a Sociedade vê o que chegou no backoffice (contadores no menu e no painel).
 
 ### Não fazer ainda (depende de decisões)
 

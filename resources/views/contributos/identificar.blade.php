@@ -26,6 +26,9 @@
                 @if ($pessoa)
                     <h1>Não é {{ $pessoa->nome }}?</h1>
                     <p>O número {{ $marcacao->numero }} está identificado como <strong>{{ $pessoa->nome }}</strong>. Se acha que é outra pessoa, diga-nos quem é.</p>
+                @elseif ($talvez = $marcacao->nomesSugeridos())
+                    <h1>Sabe quem é o número {{ $marcacao->numero }}?</h1>
+                    <p>Há quem diga que é <strong>{{ $talvez }}</strong>, mas ainda não está confirmado. Se sabe, confirme ou diga-nos quem é.</p>
                 @else
                     <h1>Sabe quem é o número {{ $marcacao->numero }}?</h1>
                     <p>Se reconhece esta pessoa, ajude-nos a pôr-lhe um nome.</p>

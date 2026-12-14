@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sugestoes\Schemas;
 
 use App\Enums\EstadoSugestao;
 use App\Enums\Origem;
+use App\Models\Sugestao;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -28,7 +29,12 @@ class SugestaoForm
                     Select::make('fonte')->label('De onde veio')->options(Origem::class)->required(),
                     DatePicker::make('data')->label('Data')->native(false)->displayFormat('d/m/Y'),
                     Select::make('estado')->label('Estado')->options(EstadoSugestao::class)->required()
-                        ->helperText('Para aceitar e ligar a uma pessoa, use o botão "Aceitar" na lista.'),
+                        // "Aceite" só pelo botão Aceitar, que também liga o número à pessoa.
+                        ->disableOptionWhen(fn (string $value) => $value === EstadoSugestao::Aceite->value)
+                        ->disabled(fn (?Sugestao $record) => $record?->estado === EstadoSugestao::Aceite)
+                        ->helperText(fn (?Sugestao $record) => $record?->estado === EstadoSugestao::Aceite
+                            ? 'Já aceite. Para desfazer, desligue a pessoa em "Abrir a foto".'
+                            : 'Use os botões em cima: "Aceitar" identifica o número; "Mostrar no site sem confirmar" mostra o nome como hipótese.'),
                     Select::make('contesta_pessoa_id')
                         ->label('Contesta')
                         ->relationship('contestaPessoa', 'nome')

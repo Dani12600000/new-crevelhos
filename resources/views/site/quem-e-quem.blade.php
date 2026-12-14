@@ -25,6 +25,9 @@
                             <span class="numero-cara" aria-hidden="true">{{ $m->numero }}</span>
                             <p><span class="ref">{{ $m->peca->ref }}</span><br>Número {{ $m->numero }}</p>
                         </a>
+                        @if ($talvez = $m->nomesSugeridos())
+                            <p class="talvez">Talvez {{ $talvez }}?</p>
+                        @endif
                         <p><a href="{{ route('peca.identificar', [$m->peca, $m->numero]) }}">Sei quem é</a></p>
                     </li>
                 @endforeach

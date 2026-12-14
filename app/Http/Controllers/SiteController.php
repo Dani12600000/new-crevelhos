@@ -64,7 +64,7 @@ class SiteController extends Controller
         $marcacoes = Marcacao::publicas()
             ->whereNull('pessoa_id')
             ->whereHas('peca', fn ($q) => $q->publicadas()->whereNotNull('ficheiro'))
-            ->with('peca')
+            ->with(['peca', 'sugestoesNoSite'])
             ->join('pecas', 'pecas.id', '=', 'marcacoes.peca_id')
             ->orderBy('pecas.ref')->orderBy('marcacoes.numero')
             ->select('marcacoes.*')

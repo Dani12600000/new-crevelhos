@@ -82,11 +82,15 @@ if (dialogo && typeof dialogo.showModal === 'function') {
     const titulo = dialogo.querySelector('[data-dialogo-titulo]');
     const contesta = dialogo.querySelector('[data-dialogo-contesta]');
     const nomePessoa = dialogo.querySelector('[data-dialogo-pessoa]');
+    const talvez = dialogo.querySelector('[data-dialogo-talvez]');
+    const nomesSugeridos = dialogo.querySelector('[data-dialogo-sugeridos]');
     const recorte = dialogo.querySelector('[data-dialogo-recorte]');
 
     const abrir = (ligacao) => {
         const numero = ligacao.dataset.identificar;
         const pessoa = ligacao.dataset.pessoa || '';
+        // Nomes que o backoffice mostra como hipótese ("Há quem diga que é…").
+        const sugeridos = ligacao.dataset.sugeridos || '';
 
         // Outro número: começa com o formulário limpo.
         if (formulario.dataset.numero !== numero) formulario.reset();
@@ -96,6 +100,10 @@ if (dialogo && typeof dialogo.showModal === 'function') {
         titulo.textContent = pessoa ? `Não é ${pessoa}?` : `Sabe quem é o número ${numero}?`;
         nomePessoa.textContent = pessoa;
         contesta.hidden = !pessoa;
+        if (talvez) {
+            nomesSugeridos.textContent = sugeridos;
+            talvez.hidden = !sugeridos;
+        }
 
         const modelo = document.querySelector(`template[data-recorte-numero="${numero}"]`);
         recorte.replaceChildren(modelo ? modelo.content.cloneNode(true) : '');

@@ -5,12 +5,10 @@ namespace App\Filament\Resources\Sugestoes\Tables;
 use App\Enums\EstadoSugestao;
 use App\Enums\Origem;
 use App\Filament\Resources\Pecas\PecaResource;
-use App\Models\Pessoa;
+use App\Filament\Resources\Sugestoes\Actions\AcoesSugestao;
 use App\Models\Sugestao;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -50,7 +48,7 @@ class SugestoesTable
                 TextColumn::make('contacto')->label('Contacto')->placeholder('—')->searchable()->toggleable(),
                 IconColumn::make('conflito')
                     ->label('Conflito')
-                    ->state(fn (Sugestao $record) => $record->estado === EstadoSugestao::Pendente && $record->marcacao->temSugestoesEmConflito())
+                    ->state(fn (Sugestao $record) => $record->estado->emAberto() && $record->marcacao->temSugestoesEmConflito())
                     ->boolean()
                     ->trueIcon(Heroicon::OutlinedExclamationTriangle)
                     ->trueColor('warning')
@@ -65,31 +63,10 @@ class SugestoesTable
                 SelectFilter::make('fonte')->label('Fonte')->options(Origem::class),
             ])
             ->recordActions([
-                Action::make('aceitar')
-                    ->label('Aceitar')
-                    ->icon(Heroicon::OutlinedCheck)
-                    ->color('success')
-                    ->visible(fn (Sugestao $record) => $record->estado === EstadoSugestao::Pendente)
-                    ->modalDescription('O número fica ligado a esta pessoa e as outras sugestões pendentes passam a rejeitadas.')
-                    ->fillForm(fn (Sugestao $record) => ['pessoa_id' => Pessoa::where('nome', $record->nome_sugerido)->value('id')])
-                    ->schema([
-                        Select::make('pessoa_id')
-                            ->label('Pessoa já existente')
-                            ->searchable()
-                            ->getSearchResultsUsing(fn (string $search) => Pessoa::where('nome', 'like', "%{$search}%")->orderBy('nome')->limit(30)->pluck('nome', 'id'))
-                            ->getOptionLabelUsing(fn ($value) => Pessoa::find($value)?->nome)
-                            ->helperText('Deixe vazio para criar uma pessoa nova com o nome sugerido.'),
-                    ])
-                    ->action(function (Sugestao $record, array $data) {
-                        $pessoa = $record->aceitar(filled($data['pessoa_id']) ? Pessoa::find($data['pessoa_id']) : null);
-                        Notification::make()->success()->title("{$record->marcacao->peca->ref}, n.º {$record->marcacao->numero}: {$pessoa->nome}")->send();
-                    }),
-                Action::make('rejeitar')
-                    ->label('Rejeitar')
-                    ->icon(Heroicon::OutlinedXMark)
-                    ->color('gray')
-                    ->visible(fn (Sugestao $record) => $record->estado === EstadoSugestao::Pendente)
-                    ->action(fn (Sugestao $record) => $record->rejeitar()),
+                AcoesSugestao::aceitar(),
+                AcoesSugestao::mostrarNoSite()->label('No site'),
+                AcoesSugestao::tirarDoSite(),
+                AcoesSugestao::rejeitar(),
                 Action::make('abrir')
                     ->label('Abrir a foto')
                     ->icon(Heroicon::OutlinedPhoto)

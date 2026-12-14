@@ -42,7 +42,7 @@ class Sugestao extends Model
 
     /**
      * Aceita esta sugestão: liga o número a uma pessoa (existente ou nova)
-     * e marca as outras sugestões pendentes do mesmo número como rejeitadas.
+     * e marca as outras sugestões em aberto (pendentes ou no site) do mesmo número como rejeitadas.
      */
     public function aceitar(?Pessoa $pessoa = null): Pessoa
     {
@@ -57,7 +57,7 @@ class Sugestao extends Model
 
             Sugestao::where('marcacao_id', $this->marcacao_id)
                 ->whereKeyNot($this->id)
-                ->where('estado', EstadoSugestao::Pendente)
+                ->whereIn('estado', EstadoSugestao::abertos())
                 ->update(['estado' => EstadoSugestao::Rejeitada]);
 
             return $pessoa;
@@ -67,5 +67,26 @@ class Sugestao extends Model
     public function rejeitar(): void
     {
         $this->update(['estado' => EstadoSugestao::Rejeitada]);
+    }
+
+    /**
+     * Mostra o nome no site como "talvez seja…", sem ligar o número a ninguém:
+     * a comunidade vê a hipótese e pode confirmá-la ou corrigi-la.
+     */
+    public function mostrarNoSite(): void
+    {
+        $this->update(['estado' => EstadoSugestao::NoSite]);
+    }
+
+    /** Tira a hipótese do site e volta a pô-la na fila das pendentes. */
+    public function tirarDoSite(): void
+    {
+        $this->update(['estado' => EstadoSugestao::Pendente]);
+    }
+
+    /** "Nome (alcunha)", como aparece no site. */
+    public function nomeCompleto(): string
+    {
+        return trim($this->nome_sugerido).(filled($this->alcunha_sugerida) ? ' ('.trim($this->alcunha_sugerida).')' : '');
     }
 }

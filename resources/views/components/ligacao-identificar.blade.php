@@ -5,4 +5,5 @@
    data-identificar="{{ $marcacao->numero }}"
    data-acao="{{ route('peca.identificar.enviar', [$peca, $marcacao->numero]) }}"
    @if ($marcacao->pessoa) data-pessoa="{{ $marcacao->pessoa->nome }}" @endif
+   @if (! $marcacao->pessoa && ($sugeridos = $marcacao->nomesSugeridos())) data-sugeridos="{{ $sugeridos }}" @endif
    {{ $attributes }}>{{ $slot }}</a>

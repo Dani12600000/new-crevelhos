@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
 
 /** Um número (①②③) por cima de uma fotografia, numa posição em percentagem. */
 #[Fillable(['peca_id', 'numero', 'x', 'y', 'raio', 'pessoa_id', 'oculta'])]
@@ -47,6 +48,24 @@ class Marcacao extends Model
         return $this->hasMany(Sugestao::class);
     }
 
+    /** Sugestões que o editor decidiu mostrar no site sem as confirmar ("talvez seja…"). */
+    public function sugestoesNoSite(): HasMany
+    {
+        return $this->hasMany(Sugestao::class)->where('estado', EstadoSugestao::NoSite)->orderBy('created_at');
+    }
+
+    /** "José (Zé) ou Manuel", sem repetir nomes iguais; null se não houver nenhuma no site. */
+    public function nomesSugeridos(): ?string
+    {
+        $nomes = $this->sugestoesNoSite
+            ->map(fn (Sugestao $s) => $s->nomeCompleto())
+            ->unique(fn (string $n) => mb_strtolower($n))
+            ->values()
+            ->all();
+
+        return $nomes ? Arr::join($nomes, ', ', ' ou ') : null;
+    }
+
     /**
      * O que o site público pode mostrar: a marcação não está oculta e,
      * se tiver pessoa, a pessoa também não está oculta (RGPD).
@@ -63,11 +82,11 @@ class Marcacao extends Model
         return (int) $peca->marcacoes()->max('numero') + 1;
     }
 
-    /** Há sugestões pendentes com nomes diferentes para este número? */
+    /** Há sugestões em aberto (pendentes ou no site) com nomes diferentes para este número? */
     public function temSugestoesEmConflito(): bool
     {
         return $this->sugestoes()
-            ->where('estado', EstadoSugestao::Pendente)
+            ->whereIn('estado', EstadoSugestao::abertos())
             ->pluck('nome_sugerido')
             ->map(fn ($n) => mb_strtolower(trim($n)))
             ->unique()

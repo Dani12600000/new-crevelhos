@@ -184,7 +184,7 @@
 
             @forelse ($marcacoes as $m)
                 @php
-                    $pendentes = $m->sugestoes->where('estado', $this->estadoPendente());
+                    $pendentes = $m->sugestoes->filter(fn ($s) => $s->estado->emAberto());
                     $conflito = $pendentes->map(fn ($s) => mb_strtolower(trim($s->nome_sugerido)))->unique()->count() > 1;
                 @endphp
                 <div class="crv-cartao {{ $this->selecionada === $m->id ? 'ativa' : '' }}" wire:key="cartao-{{ $m->id }}"
@@ -237,9 +237,10 @@
                             <x-filament::badge :color="$s->estado->getColor()" size="sm">{{ $s->estado->getLabel() }}</x-filament::badge>
                             <span class="nome">{{ $s->nome_sugerido }}@if ($s->alcunha_sugerida) ({{ $s->alcunha_sugerida }})@endif</span>
                             <span style="opacity:.7">{{ $s->fonte->getLabel() }}@if ($s->data), {{ $s->data->format('d/m/Y') }}@endif @if ($s->autor_nome) · por {{ $s->autor_nome }}@endif</span>
-                            @if ($s->estado === $this->estadoPendente())
+                            @if ($s->estado->emAberto())
                                 <span style="margin-left:auto;display:flex;gap:.3rem">
                                     {{ ($this->aceitarSugestaoAction)(['sugestao' => $s->id]) }}
+                                    {{ ($this->mostrarSugestaoNoSiteAction)(['sugestao' => $s->id]) }}
                                     {{ ($this->rejeitarSugestaoAction)(['sugestao' => $s->id]) }}
                                 </span>
                             @endif

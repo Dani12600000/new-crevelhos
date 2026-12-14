@@ -42,12 +42,17 @@
                                      alt="{{ $peca->tipo->getLabel() }}: {{ $peca->titulo_exibicao }}"
                                      @if ($peca->largura) width="{{ $peca->largura }}" height="{{ $peca->altura }}" @endif>
                                 @foreach ($marcacoes as $m)
+                                    @php
+                                        // Sem pessoa: "Talvez seja X?" se o editor mostrou alguma sugestão no site.
+                                        $balao = $m->pessoa?->nome
+                                            ?? (($talvez = $m->nomesSugeridos()) ? "Talvez seja {$talvez}? Sabe quem é?" : 'Por identificar. Sabe quem é?');
+                                    @endphp
                                     <button type="button" class="marca-numero {{ $m->pessoa ? '' : 'por-identificar' }}"
                                             style="left: {{ $m->x }}%; top: {{ $m->y }}%"
                                             data-numero="{{ $m->numero }}" aria-expanded="false"
-                                            aria-label="Número {{ $m->numero }}: {{ $m->pessoa?->nome ?? 'por identificar. Sabe quem é?' }}">
+                                            aria-label="Número {{ $m->numero }}: {{ $balao }}">
                                         {{ $m->numero }}
-                                        <span class="balao" aria-hidden="true">{{ $m->pessoa?->nome ?? 'Por identificar. Sabe quem é?' }}</span>
+                                        <span class="balao" aria-hidden="true">{{ $balao }}</span>
                                     </button>
                                 @endforeach
                             </div>
@@ -89,6 +94,15 @@
                                             @if ($m->pessoa->alcunha)<span class="ref">({{ $m->pessoa->alcunha }})</span>@endif
                                             <x-ligacao-identificar :peca="$peca" :marcacao="$m" class="discreto"
                                                 aria-label="Não é {{ $m->pessoa->nome }}? Diga-nos quem é o número {{ $m->numero }}">Não é?</x-ligacao-identificar>
+                                            @if ($talvez = $m->nomesSugeridos())
+                                                <br><span class="talvez">Também há quem diga que é <strong>{{ $talvez }}</strong>.</span>
+                                            @endif
+                                        </span>
+                                    @elseif ($talvez = $m->nomesSugeridos())
+                                        <span>
+                                            Por confirmar. <span class="talvez">Há quem diga que é <strong>{{ $talvez }}</strong>.</span>
+                                            <x-ligacao-identificar :peca="$peca" :marcacao="$m"
+                                                aria-label="Sabe quem é o número {{ $m->numero }}? Confirme ou corrija">É ou não é? Diga-nos</x-ligacao-identificar>
                                         </span>
                                     @else
                                         <span>Por identificar. <x-ligacao-identificar :peca="$peca" :marcacao="$m"
@@ -107,6 +121,7 @@
                                 <div>
                                     <h2 id="dialogo-identificar-titulo" data-dialogo-titulo>Sabe quem é?</h2>
                                     <p data-dialogo-contesta hidden>Está identificado como <strong data-dialogo-pessoa></strong>. Se acha que é outra pessoa, diga-nos quem é.</p>
+                                    <p data-dialogo-talvez hidden>Há quem diga que é <strong data-dialogo-sugeridos></strong>, mas ainda não está confirmado. Se sabe, confirme ou diga-nos quem é.</p>
                                 </div>
                             </div>
 

@@ -149,7 +149,7 @@ class ContributoController extends Controller
     {
         abort_unless($peca->publicado && $peca->tipo->permiteMarcacoes(), 404);
 
-        return $peca->marcacoes()->publicas()->with('pessoa')->where('numero', $numero)->firstOrFail();
+        return $peca->marcacoes()->publicas()->with(['pessoa', 'sugestoesNoSite'])->where('numero', $numero)->firstOrFail();
     }
 
     /** Volta à página da peça, à secção certa, com a mensagem de agradecimento. */

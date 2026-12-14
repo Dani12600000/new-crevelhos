@@ -183,7 +183,7 @@ class MarcacoesPeca extends Page
             ->color('success')
             ->size('xs')
             ->modalHeading(fn (array $arguments) => 'Aceitar "'.Sugestao::find($arguments['sugestao'])?->nome_sugerido.'"')
-            ->modalDescription('O número fica ligado a esta pessoa e as outras sugestões pendentes passam a rejeitadas.')
+            ->modalDescription('O número fica ligado a esta pessoa e as outras sugestões em aberto passam a rejeitadas.')
             ->fillForm(fn (array $arguments) => [
                 'pessoa_id' => Pessoa::where('nome', Sugestao::find($arguments['sugestao'])?->nome_sugerido)->value('id'),
             ])
@@ -199,6 +199,21 @@ class MarcacoesPeca extends Page
                 $sugestao = $this->sugestaoDestaPeca($arguments['sugestao']);
                 $pessoa = $sugestao->aceitar(filled($data['pessoa_id']) ? Pessoa::find($data['pessoa_id']) : null);
                 Notification::make()->success()->title("Número {$sugestao->marcacao->numero}: {$pessoa->nome}")->send();
+                unset($this->marcacoes);
+            });
+    }
+
+    public function mostrarSugestaoNoSiteAction(): Action
+    {
+        return Action::make('mostrarSugestaoNoSite')
+            ->label(fn (array $arguments) => Sugestao::find($arguments['sugestao'])?->estado === EstadoSugestao::NoSite ? 'Tirar do site' : 'No site')
+            ->icon(fn (array $arguments) => Sugestao::find($arguments['sugestao'])?->estado === EstadoSugestao::NoSite ? Heroicon::OutlinedEyeSlash : Heroicon::OutlinedEye)
+            ->color('info')
+            ->size('xs')
+            ->tooltip('Mostrar o nome no site como "Talvez seja…", sem identificar o número')
+            ->action(function (array $arguments) {
+                $sugestao = $this->sugestaoDestaPeca($arguments['sugestao']);
+                $sugestao->estado === EstadoSugestao::NoSite ? $sugestao->tirarDoSite() : $sugestao->mostrarNoSite();
                 unset($this->marcacoes);
             });
     }
@@ -254,10 +269,5 @@ class MarcacoesPeca extends Page
             ->whereHas('marcacao', fn ($q) => $q->where('peca_id', $this->record->id))
             ->with('marcacao')
             ->firstOrFail();
-    }
-
-    public function estadoPendente(): EstadoSugestao
-    {
-        return EstadoSugestao::Pendente;
     }
 }

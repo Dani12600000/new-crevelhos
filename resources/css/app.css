@@ -624,6 +624,9 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 @media (min-width: 600px) { .campos-lado-a-lado { grid-template-columns: 1fr 1fr; } }
 
 .discreto { font-size: 0.9rem; margin-left: 0.5rem; color: var(--tinta-suave); }
+/* Nome sugerido mostrado sem estar confirmado ("Há quem diga que é…"). */
+.talvez { font-style: italic; }
+.cara p.talvez { color: var(--tinta-suave); }
 .partilhar-memoria { margin-top: 1.5rem; }
 
 /* Recorte da cara ao lado do título (diálogo e página do número). */

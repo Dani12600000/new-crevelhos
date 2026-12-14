@@ -645,3 +645,81 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
     .dialogo { padding: 1.1rem; }
     .dialogo-cabeca .recorte-grande { width: 80px; }
 }
+
+/* ------------------------------------------------------------ lugares ao longo do tempo */
+
+.grelha-lugares {
+    display: grid; gap: 2rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    list-style: none; padding: 0; margin: 0;
+}
+.cartao-lugar { position: relative; }
+.cartao-lugar a.ligacao { position: absolute; inset: 0; z-index: 1; }
+.cartao-lugar a.ligacao:focus-visible { outline-offset: 6px; }
+.cartao-lugar .prova { transition: transform 0.15s ease; }
+.cartao-lugar:hover .prova { transform: translateY(-3px); }
+/* Duas fotografias lado a lado: a mais antiga e a mais recente. */
+.par-lugar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.par-lugar.so-uma { grid-template-columns: 1fr; }
+.par-lugar .imagem { aspect-ratio: 4 / 3; overflow: hidden; background: var(--papel-fundo); }
+.par-lugar .imagem img { width: 100%; height: 100%; object-fit: cover; }
+.cartao-lugar .ficha-curta { padding: 0.55rem 0.15rem 0.7rem; color: #23272c; }
+.cartao-lugar h2 { font-size: 1.3rem; margin: 0 0 0.1rem; }
+.cartao-lugar .meta { font-size: 0.9rem; color: #5d6168; margin: 0; }
+
+/* Comparador "antes e depois": a fotografia antiga por cima, cortada pela barra. */
+.comparar { margin-bottom: 3rem; }
+.comparador {
+    position: relative; overflow: hidden; max-height: 80vh; margin-inline: auto;
+    background: var(--papel-fundo); box-shadow: var(--sombra);
+    border: 0.55rem solid var(--moldura);
+    user-select: none; touch-action: pan-y;
+}
+.comparador .lado { position: absolute; inset: 0; margin: 0; }
+.comparador .lado img { width: 100%; height: 100%; object-fit: contain; }
+.comparador .antes { clip-path: inset(0 calc(100% - var(--posicao)) 0 0); }
+.etiqueta-quando {
+    position: absolute; top: 0.6rem; padding: 0.2rem 0.6rem; border-radius: 6px;
+    background: rgb(29 33 38 / 0.85); color: #fff; font-weight: 700; font-size: 0.95rem;
+}
+.antes .etiqueta-quando { left: 0.6rem; }
+.depois .etiqueta-quando { right: 0.6rem; }
+.comparador .pega {
+    position: absolute; top: 0; bottom: 0; left: var(--posicao); width: 4px; transform: translateX(-50%);
+    background: #fff; box-shadow: 0 0 4px rgb(0 0 0 / 0.5); pointer-events: none;
+}
+.comparador .pega::after {
+    content: '‹ ›'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+    background: #1d4f9e; color: #fff; border: 3px solid #fff; font-weight: 700; font-size: 1.2rem;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+/* A barra ocupa a imagem toda (tocar em qualquer sítio move a divisão), mas é invisível:
+   vê-se só a pega. Funciona com o teclado (setas). */
+.comparador input[type="range"] {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+    opacity: 0; cursor: ew-resize;
+}
+.comparador:has(input:focus-visible) .pega::after { outline: 3px solid var(--foco); outline-offset: 2px; }
+/* Sem JavaScript, a barra não mexe: mostram-se as duas fotografias lado a lado. */
+html:not(.js) .comparador { aspect-ratio: auto !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+html:not(.js) .comparador .lado { position: relative; }
+html:not(.js) .comparador .antes { clip-path: none; order: -1; }
+html:not(.js) .comparador .pega, html:not(.js) .comparador input { display: none; }
+
+.legenda-comparar { margin-top: 0.75rem; color: var(--tinta-suave); font-size: 0.95rem; }
+.escolher-comparar { display: grid; gap: 1rem; align-items: end; margin-top: 1rem; }
+.escolher-comparar label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
+@media (min-width: 760px) { .escolher-comparar { grid-template-columns: 1fr 1fr auto; } }
+
+/* Percurso: cada peça é um passo da linha do tempo do lugar. */
+.percurso-lugar .passo-lugar { margin-bottom: 2.5rem; }
+.passo-lugar .quando { font-family: 'Alegreya', Georgia, serif; font-weight: 700; font-size: 1.5rem; margin: 0 0 0.25rem; }
+.passo-lugar .legenda-passo { margin: -0.15rem 0 0.5rem; color: var(--tinta-suave); font-style: italic; }
+.passo-conteudo { display: grid; gap: 1rem 1.5rem; align-items: start; }
+@media (min-width: 760px) { .passo-conteudo { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); } }
+.passo-conteudo .prova { display: block; text-decoration: none; }
+.passo-conteudo .prova .sem-imagem { aspect-ratio: 4 / 3; }
+.passo-conteudo .legenda-peca { display: block; padding: 0.4rem 0 0.55rem; font-size: 0.9rem; }
+.passo-conteudo h3 { margin-bottom: 0.25rem; }
+.passo-conteudo .meta { color: var(--tinta-suave); font-size: 0.95rem; }

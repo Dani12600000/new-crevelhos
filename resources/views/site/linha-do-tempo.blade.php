@@ -8,6 +8,7 @@
         <header class="cabeca-pagina">
             <h1>Linha do tempo</h1>
             <p class="introducao">A aldeia década a década. Cada peça entra na década do ano que tem na data.</p>
+            <p>Quer ver como mudou um sítio em concreto? Veja os <a href="{{ route('lugares') }}">lugares ao longo do tempo</a>.</p>
         </header>
 
         @if ($decadas->isEmpty())

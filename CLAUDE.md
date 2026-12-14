@@ -65,6 +65,8 @@ Bases de dados locais:
 | `peca_tema` | peca_id, tema_id | |
 | `acervos` | id, nome | Ex.: Sociedade Recreativa, Arquivo Municipal, Biblioteca Municipal António Botto, Comunidade |
 | `pessoas` | id, nome, alcunha, notas | Cada pessoa tem página própria: "aparece em X fotos" |
+| `lugares` | id, nome, slug, descricao | Um sítio da aldeia (ex.: Palácio da Anadia) visto ao longo do tempo |
+| `lugar_peca` | lugar_id, peca_id, legenda, ordem | Ordem escolhida no backoffice (muitas fotos não têm data); sem ordem, vai pela década |
 | `marcacoes` | id, peca_id, numero, x (%), y (%), pessoa_id (nullable) | Posição em **percentagem** |
 | `sugestoes` | id, marcacao_id, nome_sugerido, alcunha_sugerida, justificacao, autor_nome, contacto, contesta_pessoa_id, fonte (folha do café, email, conversa, site), data, estado | Várias sugestões para o mesmo número; o editor aceita uma |
 | `comentarios` | id, peca_id, autor, contacto, texto, origem, data, foto_folha (nullable), publicado | Nada é público sem ser publicado no backoffice |
@@ -194,7 +196,7 @@ Deve incluir:
 ## Site público
 
 - **Secções sempre visíveis**, mesmo vazias (Biblioteca e Mapas estão vazias hoje). Uma secção vazia mostra um estado vazio com o texto editável da secção e um convite a contribuir (email de contacto).
-- **Navegação:** Início, Arquivo (com filtros), Linha do tempo, Quem é quem?, Sobre. As secções por tipo (Fototeca, Imprensa, Cartazes, Mapas e plantas, Videoteca, Biblioteca) ficam acessíveis no Início e no Arquivo.
+- **Navegação:** Início, Arquivo (com filtros), Linha do tempo, Lugares, Quem é quem?, Sobre. As secções por tipo (Fototeca, Imprensa, Cartazes, Mapas e plantas, Videoteca, Biblioteca) ficam acessíveis no Início e no Arquivo.
 - **Página da peça:**
   - imagem com os números ①②③ por cima; tocar ou passar o rato mostra o nome;
   - botão para esconder os números;
@@ -205,6 +207,7 @@ Deve incluir:
 - **Página da pessoa:** recortes da cara em cada foto onde aparece, ao longo dos anos, e as fotos.
 - **"Quem é quem?":** recortes das pessoas ainda por identificar, para a comunidade ajudar.
 - **Linha do tempo** por décadas.
+- **Lugares** (`/lugares`, `/lugar/{slug}`): cada lugar mostra as suas peças pela ordem do tempo e uma comparação "antes e depois" com uma barra deslizante (sem JavaScript, as duas fotos ficam lado a lado). As peças juntam-se ao lugar no backoffice (Lugares › Peças ao longo do tempo, ou no campo "Lugares" da peça).
 - **Pesquisa** com filtros por tipo, década e tema; procura também nos nomes das pessoas.
 - **URLs amigáveis:** `/peca/CRV-F-0001`, `/pessoa/maria-...`, `/arquivo?tipo=foto&decada=1950`. **Redirecionar os URLs antigos** (`?pagina=fototeca&categoria=48`) para os novos.
 - Título e descrição por página (SEO).

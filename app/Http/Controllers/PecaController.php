@@ -16,6 +16,7 @@ class PecaController extends Controller
         $peca->load([
             'temas' => fn ($q) => $q->orderBy('nome'),
             'acervo',
+            'lugares' => fn ($q) => $q->orderBy('nome'),
             'marcacoes' => fn ($q) => $q->publicas()->with('pessoa'),
             'comentarios' => fn ($q) => $q->publicados()->orderBy('data')->orderBy('id'),
         ]);

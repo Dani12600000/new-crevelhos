@@ -7,6 +7,7 @@
         'inicio' => 'Início',
         'arquivo' => 'Arquivo',
         'linha-do-tempo' => 'Linha do tempo',
+        'lugares' => 'Lugares',
         'quem-e-quem' => 'Quem é quem?',
         'sobre' => 'Sobre',
     ];
@@ -61,7 +62,7 @@
                     <ul>
                         @foreach ($menu as $rota => $nome)
                             <li>
-                                <a href="{{ route($rota) }}" @if (! $__env->hasSection('sem-menu-ativo') && (request()->routeIs($rota) || ($rota === 'arquivo' && request()->routeIs('seccao', 'peca')))) aria-current="page" @endif>{{ $nome }}</a>
+                                <a href="{{ route($rota) }}" @if (! $__env->hasSection('sem-menu-ativo') && (request()->routeIs($rota) || ($rota === 'arquivo' && request()->routeIs('seccao', 'peca')) || ($rota === 'lugares' && request()->routeIs('lugar')))) aria-current="page" @endif>{{ $nome }}</a>
                             </li>
                         @endforeach
                     </ul>

@@ -4,7 +4,7 @@ Museu digital da aldeia de Casais de Revelhos (Abrantes): fotografias, postais, 
 
 Substitui o site de 2017 (crevelhos.ipt.pt, PHP 5.3). O contexto completo do projeto está em [CLAUDE.md](CLAUDE.md).
 
-- **Site público** (só de visualização): Início, Arquivo com filtros, salas (Fototeca, Imprensa, Cartazes, Mapas e plantas, Videoteca, Biblioteca), página de cada peça, pessoas, Linha do tempo, Quem é quem?, Sobre e Privacidade.
+- **Site público** (só de visualização): Início, Arquivo com filtros, salas (Fototeca, Imprensa, Cartazes, Mapas e plantas, Videoteca, Biblioteca), página de cada peça, pessoas, Linha do tempo, Lugares (antes e depois), Quem é quem?, Sobre e Privacidade.
 - **Backoffice** em `/admin` (Filament): peças, marcação de pessoas, sugestões de nomes, memórias da folha do café, temas, acervos, textos do site e utilizadores.
 
 ## Tecnologia

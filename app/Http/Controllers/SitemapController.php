@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Seccao;
+use App\Models\Lugar;
 use App\Models\Peca;
 use App\Models\Pessoa;
 use Illuminate\Http\Response;
@@ -12,7 +13,7 @@ class SitemapController extends Controller
 {
     public function sitemap(): Response
     {
-        $paginas = collect(['inicio', 'arquivo', 'linha-do-tempo', 'quem-e-quem', 'sobre', 'privacidade'])
+        $paginas = collect(['inicio', 'arquivo', 'linha-do-tempo', 'lugares', 'quem-e-quem', 'sobre', 'privacidade'])
             ->map(fn (string $rota) => ['loc' => route($rota), 'lastmod' => null]);
 
         $seccoes = collect(Seccao::cases())
@@ -28,8 +29,11 @@ class SitemapController extends Controller
             ->get()
             ->map(fn (Pessoa $pessoa) => ['loc' => route('pessoa', $pessoa), 'lastmod' => $pessoa->updated_at]);
 
+        $lugares = Lugar::visiveis()->orderBy('slug')->get()
+            ->map(fn (Lugar $lugar) => ['loc' => route('lugar', $lugar), 'lastmod' => $lugar->updated_at]);
+
         return response()
-            ->view('sitemap', ['urls' => $paginas->concat($seccoes)->concat($pecas)->concat($pessoas)])
+            ->view('sitemap', ['urls' => $paginas->concat($seccoes)->concat($pecas)->concat($pessoas)->concat($lugares)])
             ->header('Content-Type', 'application/xml');
     }
 

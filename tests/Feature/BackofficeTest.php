@@ -35,7 +35,7 @@ class BackofficeTest extends TestCase
         $this->actingAs($this->editor());
 
         foreach (['/admin', '/admin/pecas', '/admin/pecas/create', "/admin/pecas/{$peca->ref}/edit", '/admin/pessoas',
-            '/admin/sugestoes', '/admin/comentarios', '/admin/temas', '/admin/acervos', '/admin/textos'] as $url) {
+            '/admin/sugestoes', '/admin/comentarios', '/admin/temas', '/admin/acervos', '/admin/textos', '/admin/lugares'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get(route('folha-cafe', $peca))->assertOk()->assertSee($peca->ref)->assertSee('<svg', false);

@@ -104,6 +104,11 @@ class Peca extends Model
         return $this->belongsToMany(Tema::class, 'peca_tema');
     }
 
+    public function lugares(): BelongsToMany
+    {
+        return $this->belongsToMany(Lugar::class, 'lugar_peca')->withPivot('legenda', 'ordem');
+    }
+
     public function acervo(): BelongsTo
     {
         return $this->belongsTo(Acervo::class);

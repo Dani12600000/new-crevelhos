@@ -29,7 +29,7 @@ class SitemapTest extends TestCase
         $this->assertNotFalse($xml);
 
         $urls = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
-        foreach (['inicio', 'arquivo', 'linha-do-tempo', 'quem-e-quem', 'sobre', 'privacidade'] as $rota) {
+        foreach (['inicio', 'arquivo', 'linha-do-tempo', 'lugares', 'quem-e-quem', 'sobre', 'privacidade'] as $rota) {
             $this->assertContains(route($rota), $urls);
         }
         foreach (Seccao::cases() as $seccao) {

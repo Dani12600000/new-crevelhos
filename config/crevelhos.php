@@ -29,6 +29,7 @@ return [
         'seccao_videoteca' => ['Introdução: Videoteca', 'html'],
         'seccao_biblioteca' => ['Introdução: Biblioteca', 'html'],
         'quem_e_quem' => ['Introdução: Quem é quem?', 'html'],
+        'lugares' => ['Introdução: Lugares', 'html'],
         'privacidade' => ['Privacidade', 'html'],
         'rodape' => ['Rodapé', 'texto'],
         'email_contacto' => ['Email de contacto', 'texto'],

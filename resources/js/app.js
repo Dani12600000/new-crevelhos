@@ -3,7 +3,8 @@
  *  - escolher o tema (automático / claro / escuro);
  *  - mostrar o nome ao tocar num número da fotografia;
  *  - abrir o "Sabe quem é?" num diálogo;
- *  - esconder e mostrar os números.
+ *  - esconder e mostrar os números;
+ *  - a barra "antes e depois" dos lugares.
  */
 
 function guardar(chave, valor) {
@@ -194,4 +195,14 @@ document.querySelectorAll('[data-alternar-numeros]').forEach((botao) => {
         botao.setAttribute('aria-pressed', escondidos ? 'true' : 'false');
         botao.textContent = escondidos ? 'Mostrar os números' : 'Esconder os números';
     });
+});
+
+// ------------------------------------------------------------ lugares: antes e depois
+
+// A barra (invisível, por cima da imagem) define até onde se vê a fotografia antiga.
+document.querySelectorAll('[data-comparador]').forEach((comparador) => {
+    const barra = comparador.querySelector('[data-comparador-barra]');
+    const atualizar = () => comparador.style.setProperty('--posicao', `${barra.value}%`);
+    barra.addEventListener('input', atualizar);
+    atualizar();
 });

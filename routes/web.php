@@ -5,6 +5,7 @@ use App\Http\Controllers\ArquivoController;
 use App\Http\Controllers\ContributoController;
 use App\Http\Controllers\CopiaSegurancaController;
 use App\Http\Controllers\FolhaCafeController;
+use App\Http\Controllers\LugarController;
 use App\Http\Controllers\PecaController;
 use App\Http\Controllers\PessoaController;
 use App\Http\Controllers\SitemapController;
@@ -25,6 +26,8 @@ Route::get('/arquivo', [ArquivoController::class, 'index'])->name('arquivo');
 Route::get('/peca-ao-acaso', [PecaController::class, 'aoAcaso'])->name('peca.acaso');
 Route::get('/peca/{peca}', [PecaController::class, 'show'])->name('peca');
 Route::get('/pessoa/{pessoa}', [PessoaController::class, 'show'])->name('pessoa');
+Route::get('/lugares', [LugarController::class, 'index'])->name('lugares');
+Route::get('/lugar/{lugar}', [LugarController::class, 'show'])->name('lugar');
 
 // Contributos do site: entram como pendentes e são revistos no backoffice.
 // "throttle:contributos" limita os envios por IP (ver AppServiceProvider).

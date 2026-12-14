@@ -76,6 +76,15 @@ class PecaForm
                             ->searchable()
                             ->columnSpanFull()
                             ->createOptionForm([TextInput::make('nome')->label('Nome')->required()->maxLength(255)]),
+                        Select::make('lugares')
+                            ->label('Lugares')
+                            ->relationship('lugares', 'nome')
+                            ->multiple()
+                            ->preload()
+                            ->searchable()
+                            ->columnSpanFull()
+                            ->helperText('Sítios da aldeia que a peça mostra. No site, cada lugar junta as suas peças para se ver como mudou ao longo dos anos.')
+                            ->createOptionForm([TextInput::make('nome')->label('Nome')->required()->maxLength(255)]),
                     ]),
 
                     Section::make('Descrição')->schema([

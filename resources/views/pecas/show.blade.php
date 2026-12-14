@@ -181,6 +181,14 @@
                         @if ($peca->decada)<br><a href="{{ route('arquivo', ['decada' => $peca->decada]) }}">Anos {{ $peca->decada }}</a>@endif
                     </dd>
                     @if ($peca->local)<dt>Local</dt><dd>{{ $peca->local }}</dd>@endif
+                    @if ($peca->lugares->isNotEmpty())
+                        <dt>{{ $peca->lugares->count() === 1 ? 'Lugar' : 'Lugares' }}</dt>
+                        <dd>
+                            @foreach ($peca->lugares as $lugar)
+                                <a href="{{ route('lugar', $lugar) }}">{{ $lugar->nome }}</a> <span class="ref">(ao longo do tempo)</span>@unless ($loop->last)<br>@endunless
+                            @endforeach
+                        </dd>
+                    @endif
                     @if ($peca->temas->isNotEmpty())
                         <dt>{{ $peca->temas->count() === 1 ? 'Tema' : 'Temas' }}</dt>
                         <dd>

@@ -33,10 +33,12 @@ Route::get('/lugar/{lugar}', [LugarController::class, 'show'])->name('lugar');
 // "throttle:contributos" limita os envios por IP (ver AppServiceProvider).
 Route::get('/peca/{peca}/numero/{numero}', [ContributoController::class, 'identificarForm'])
     ->whereNumber('numero')->name('peca.identificar');
+Route::get('/peca/{peca}/correcao', [ContributoController::class, 'correcaoForm'])->name('peca.correcao');
 Route::middleware('throttle:contributos')->group(function () {
     Route::post('/peca/{peca}/numero/{numero}', [ContributoController::class, 'identificar'])
         ->whereNumber('numero')->name('peca.identificar.enviar');
     Route::post('/peca/{peca}/memoria', [ContributoController::class, 'memoria'])->name('peca.memoria');
+    Route::post('/peca/{peca}/correcao', [ContributoController::class, 'correcao'])->name('peca.correcao.enviar');
     Route::post('/privacidade/pedido', [ContributoController::class, 'remocao'])->name('pedido-remocao');
 });
 

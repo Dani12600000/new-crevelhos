@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\EstadoSugestao;
 use App\Enums\Origem;
+use App\Http\Requests\CorrecaoRequest;
 use App\Http\Requests\IdentificarRequest;
 use App\Http\Requests\MemoriaRequest;
 use App\Http\Requests\PedidoRemocaoRequest;
 use App\Models\Comentario;
+use App\Models\Correcao;
 use App\Models\Marcacao;
 use App\Models\Peca;
 use App\Models\PedidoRemocao;
@@ -17,7 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Contributos enviados pelo site: "Sabe quem é?", memórias e pedidos de remoção.
+ * Contributos enviados pelo site: "Sabe quem é?", memórias, correções à ficha e pedidos de remoção.
  * Nada fica público aqui: tudo entra como pendente e é revisto no backoffice.
  */
 class ContributoController extends Controller
@@ -77,6 +79,36 @@ class ContributoController extends Controller
         return $obrigado;
     }
 
+    /** Formulário "Tem uma correção ou mais informação?" da ficha da peça. */
+    public function correcaoForm(Peca $peca): View
+    {
+        abort_unless($peca->publicado, 404);
+
+        return view('contributos.correcao', compact('peca'));
+    }
+
+    /** Correções à ficha: nunca aparecem no site, servem para quem cataloga corrigir a peça. */
+    public function correcao(CorrecaoRequest $request, Peca $peca): RedirectResponse
+    {
+        abort_unless($peca->publicado, 404);
+        $obrigado = $this->obrigado('correcao', 'Obrigado! A sua mensagem vai ser lida por quem cataloga o arquivo.');
+
+        if (AntiSpam::eRobo($request)) {
+            return $obrigado;
+        }
+
+        Correcao::create([
+            'peca_id' => $peca->id,
+            'texto' => $request->validated('texto'),
+            'autor' => $request->validated('autor'),
+            'contacto' => $request->validated('contacto'),
+            'origem' => Origem::Site,
+            'data' => today(),
+        ]);
+
+        return $obrigado;
+    }
+
     public function remocao(PedidoRemocaoRequest $request): RedirectResponse
     {
         $obrigado = redirect()->to(route('privacidade').'#pedido')->with('obrigado', [
@@ -124,7 +156,11 @@ class ContributoController extends Controller
     private function obrigado(string $onde, string $mensagem): RedirectResponse
     {
         $peca = request()->route('peca');
-        $ancora = $onde === 'quem' ? '#titulo-quem' : '#titulo-memorias';
+        $ancora = match ($onde) {
+            'quem' => '#titulo-quem',
+            'correcao' => '#ficha',
+            default => '#titulo-memorias',
+        };
 
         return redirect()->to(route('peca', $peca).$ancora)->with('obrigado', compact('onde', 'mensagem'));
     }

@@ -5,7 +5,7 @@ Museu digital da aldeia de Casais de Revelhos (Abrantes): fotografias, postais, 
 Substitui o site de 2017 (crevelhos.ipt.pt, PHP 5.3). O contexto completo do projeto está em [CLAUDE.md](CLAUDE.md).
 
 - **Site público** (só de visualização): Início, Arquivo com filtros, salas (Fototeca, Imprensa, Cartazes, Mapas e plantas, Videoteca, Biblioteca), página de cada peça, pessoas, Linha do tempo, Lugares (antes e depois), Quem é quem?, Sobre e Privacidade.
-- **Backoffice** em `/admin` (Filament): peças, marcação de pessoas, sugestões de nomes, memórias da folha do café, temas, acervos, textos do site e utilizadores.
+- **Backoffice** em `/admin` (Filament): peças, marcação de pessoas, sugestões de nomes, memórias da folha do café, correções às fichas enviadas pelo site, temas, acervos, textos do site e utilizadores.
 
 ## Tecnologia
 
@@ -57,7 +57,7 @@ O backoffice fica em <http://localhost:8001/admin>.
 | `php artisan crevelhos:utilizador email@exemplo.pt --admin` | Cria ou atualiza um utilizador do backoffice (pede nome e palavra-passe) |
 | `php artisan crevelhos:regenerar-imagens` | Refaz as versões geradas de todas as peças (`grande.webp`, `miniatura.webp`, `partilha.jpg`) a partir dos originais. Corra-o uma vez depois de atualizar um site já instalado |
 | `php artisan crevelhos:copia-seguranca` | Cópia de segurança (SQL + imagens originais + fotos das folhas) em `storage/app/copias/`. Guarda as últimas 14. Corre todas as noites às 03:30 |
-| `php artisan crevelhos:apagar-contactos` | RGPD: apaga os contactos deixados nos formulários do site (sugestões e memórias 6 meses depois de chegarem; pedidos de remoção 6 meses depois de resolvidos). Corre todas as noites às 04:00 |
+| `php artisan crevelhos:apagar-contactos` | RGPD: apaga os contactos deixados nos formulários do site (sugestões, memórias e correções 6 meses depois de chegarem; pedidos de remoção 6 meses depois de resolvidos). Corre todas as noites às 04:00 |
 | `php artisan test` | Testes (importador, limpeza, marcações, pesquisa, redirecionamentos, backoffice) |
 
 ## Onde está cada coisa

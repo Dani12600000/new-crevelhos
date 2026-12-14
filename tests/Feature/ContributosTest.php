@@ -8,6 +8,7 @@ use App\Enums\Origem;
 use App\Enums\TipoPeca;
 use App\Filament\Widgets\ResumoArquivo;
 use App\Models\Comentario;
+use App\Models\Correcao;
 use App\Models\Marcacao;
 use App\Models\Peca;
 use App\Models\PedidoRemocao;
@@ -229,6 +230,72 @@ class ContributosTest extends TestCase
             ->assertNotFound();
     }
 
+    // ------------------------------------------------------------ correções à ficha
+
+    public function test_escreva_nos_abre_o_formulario_do_site_em_vez_do_email(): void
+    {
+        $peca = Peca::factory()->create();
+
+        $this->get("/peca/{$peca->ref}")
+            ->assertOk()
+            ->assertSee(route('peca.correcao', $peca))
+            ->assertDontSee('?subject=Sobre%20a%20pe%C3%A7a', false);
+
+        $this->get("/peca/{$peca->ref}/correcao")
+            ->assertOk()
+            ->assertSee('Tem uma correção ou mais informação?')
+            ->assertSee('name="'.AntiSpam::CAMPO_ARMADILHA.'"', false)
+            ->assertSee('<meta name="robots" content="noindex">', false);
+    }
+
+    public function test_correcao_do_site_fica_por_tratar_e_nunca_aparece_no_site(): void
+    {
+        $peca = Peca::factory()->create();
+
+        $this->post("/peca/{$peca->ref}/correcao", $this->pessoaReal([
+            'texto' => 'Correção de exemplo, só para o teste.',
+            'autor' => 'Autor de exemplo',
+            'contacto' => 'exemplo@exemplo.pt',
+            'autorizo' => '1',
+        ]))
+            ->assertRedirect(route('peca', $peca).'#ficha')
+            ->assertSessionHas('obrigado.onde', 'correcao');
+
+        $correcao = Correcao::sole();
+        $this->assertSame($peca->id, $correcao->peca_id);
+        $this->assertSame(Origem::Site, $correcao->origem);
+        $this->assertSame('exemplo@exemplo.pt', $correcao->contacto);
+        $this->assertFalse($correcao->estaTratada());
+
+        $this->get("/peca/{$peca->ref}")
+            ->assertDontSee('Correção de exemplo, só para o teste.')
+            ->assertDontSee('exemplo@exemplo.pt');
+    }
+
+    public function test_validacao_e_robos_na_correcao(): void
+    {
+        $peca = Peca::factory()->create();
+        $url = "/peca/{$peca->ref}/correcao";
+
+        $this->post($url, $this->pessoaReal(['texto' => 'curta']))
+            ->assertRedirect(route('peca.correcao', $peca).'#formulario')
+            ->assertSessionHasErrors('texto');
+        $this->post($url, $this->pessoaReal(['texto' => 'Correção de exemplo.', 'contacto' => 'exemplo@exemplo.pt']))
+            ->assertSessionHasErrors('autorizo');
+        $this->post($url, $this->pessoaReal(['texto' => 'Correção de exemplo.', AntiSpam::CAMPO_ARMADILHA => 'http://spam.example']))
+            ->assertSessionHas('obrigado.onde', 'correcao');
+
+        $this->assertSame(0, Correcao::count());
+    }
+
+    public function test_nao_ha_correcoes_em_pecas_por_publicar(): void
+    {
+        $peca = Peca::factory()->porPublicar()->create();
+
+        $this->get("/peca/{$peca->ref}/correcao")->assertNotFound();
+        $this->post("/peca/{$peca->ref}/correcao", $this->pessoaReal(['texto' => 'Correção de exemplo.']))->assertNotFound();
+    }
+
     // ------------------------------------------------------------ pedidos de remoção
 
     public function test_pedido_de_remocao_pelo_site_fica_por_resolver_e_nao_esconde_nada(): void
@@ -321,6 +388,10 @@ class ContributosTest extends TestCase
         $this->get("/admin/sugestoes/{$sugestao->id}/edit")->assertOk()->assertSee('Quem sugeriu');
         $this->get('/admin/comentarios')->assertOk()->assertSee('memoria@exemplo.pt');
         $this->get('/admin/pedidos-remocao')->assertOk()->assertSee('pedido@exemplo.pt')->assertSee($marcacao->peca->ref);
+        $correcao = Correcao::create(['peca_id' => $peca->id, 'texto' => 'Correção de exemplo', 'contacto' => 'correcao@exemplo.pt', 'origem' => Origem::Site]);
+        $this->get('/admin/correcoes')->assertOk()->assertSee('Correção de exemplo')->assertSee('correcao@exemplo.pt');
+        $this->get("/admin/correcoes/{$correcao->id}/edit")->assertOk()->assertSee('Editar a peça');
+        Livewire::test(ResumoArquivo::class)->assertSee('Correções por tratar');
         // Os widgets do painel carregam em diferido (lazy): testa-se o widget diretamente.
         Livewire::test(ResumoArquivo::class)->assertSee('Pedidos de remoção por resolver')->assertSee('1 chegou pelo site');
         $this->get("/admin/pecas/{$marcacao->peca->ref}/marcacoes")->assertOk()->assertSee('Justificação de exemplo');
@@ -336,6 +407,7 @@ class ContributosTest extends TestCase
         $this->travelTo(now()->subMonths(7));
         $sugestaoAntiga = Sugestao::create($base);
         $memoriaAntiga = Comentario::create(['peca_id' => $marcacao->peca_id, 'texto' => 'Memória de exemplo', 'contacto' => 'exemplo@exemplo.pt']);
+        $correcaoAntiga = Correcao::create(['peca_id' => $marcacao->peca_id, 'texto' => 'Correção de exemplo', 'contacto' => 'exemplo@exemplo.pt']);
         $this->travelBack();
 
         $sugestaoRecente = Sugestao::create($base);
@@ -353,6 +425,7 @@ class ContributosTest extends TestCase
         $this->assertNull($sugestaoAntiga->fresh()->contacto);
         $this->assertSame('Nome de exemplo', $sugestaoAntiga->fresh()->nome_sugerido, 'Só se apaga o contacto.');
         $this->assertNull($memoriaAntiga->fresh()->contacto);
+        $this->assertNull($correcaoAntiga->fresh()->contacto);
         $this->assertNull($pedidoResolvidoHaMuito->fresh()->contacto);
         $this->assertSame('exemplo@exemplo.pt', $sugestaoRecente->fresh()->contacto);
         $this->assertSame('exemplo@exemplo.pt', $pedidoAberto->fresh()->contacto, 'Pedidos por resolver mantêm o contacto.');

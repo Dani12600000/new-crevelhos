@@ -313,6 +313,7 @@ A Sociedade Recreativa vai catalogar as 63 peças (títulos, datas, descrições
 
 - [x] **"Sabe quem é?" no site.** Tocar num número por identificar na foto, ou no link da lista, abre um diálogo (sem JavaScript, abre a página `/peca/{ref}/numero/{n}`) com nome, alcunha, "como sabe?", nome e contacto opcionais. Nos números identificados há "Não é?", que regista quem estava ligado (`contesta_pessoa_id`). Entra como sugestão pendente com a origem `site`.
 - [x] **Memórias pelo site.** Formulário na página da peça; entram como comentário por publicar.
+- [x] **Correções à ficha pelo site.** O "Escreva-nos sobre a REF" da ficha abre `/peca/{ref}/correcao` (em vez do email). Entra em `correcoes`, **nunca aparece no site**; no backoffice (Arquivo › Correções) quem cataloga corrige a peça e marca-a como tratada.
 - [x] **Pedidos de remoção pelo site.** Formulário na página de Privacidade (`?peca=REF` preenche a referência). **Não esconde nada automaticamente**: fica por resolver no backoffice.
 - [x] **Contra spam, sem captcha:** campo-armadilha, tempo mínimo de 3 s (`App\Support\AntiSpam`) e 30 envios por hora por IP (`RateLimiter` "contributos"). Os robôs recebem o mesmo "obrigado", mas nada é gravado.
 - [x] **Contactos (RGPD):** opcionais (obrigatórios só nos pedidos de remoção), com caixa de autorização, nunca públicos. O `crevelhos:apagar-contactos` apaga-os ao fim de 6 meses (pedidos de remoção: 6 meses depois de resolvidos).

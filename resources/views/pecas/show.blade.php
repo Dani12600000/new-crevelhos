@@ -4,8 +4,6 @@
     use App\Enums\TipoPeca;
     $seccao = $peca->tipo->seccao();
     $marcacoes = $peca->marcacoes;
-    $email = \App\Models\Texto::valor('email_contacto', 's.r.casaisrevelhos@gmail.com');
-    $assunto = rawurlencode('Sobre a peça '.$peca->ref);
 @endphp
 
 @section('titulo', $peca->titulo_exibicao.' ('.$peca->ref.')')
@@ -165,7 +163,7 @@
                 </section>
             </div>
 
-            <aside class="ficha" aria-label="Ficha da peça">
+            <aside class="ficha" id="ficha" aria-label="Ficha da peça">
                 <h2 class="sr-only">Ficha</h2>
                 <dl>
                     <dt>Ref.</dt><dd class="mono">{{ $peca->ref }}</dd>
@@ -207,10 +205,13 @@
                     @if ($peca->paginas)<dt>Páginas</dt><dd>{{ $peca->paginas }}</dd>@endif
                     @if ($peca->url_original)<dt>Original</dt><dd><a href="{{ $peca->url_original }}" rel="noopener">Ver notícia na fonte</a></dd>@endif
                 </dl>
-                <p style="margin:1.25rem 0 0;font-size:.95rem">
-                    Tem uma correção ou mais informação?<br>
-                    <a href="mailto:{{ $email }}?subject={{ $assunto }}">Escreva-nos sobre a {{ $peca->ref }}</a>.
-                </p>
+                <x-obrigado onde="correcao" />
+                @if ($peca->publicado)
+                    <p style="margin:1.25rem 0 0;font-size:.95rem">
+                        Tem uma correção ou mais informação?<br>
+                        <a href="{{ route('peca.correcao', $peca) }}">Escreva-nos sobre a {{ $peca->ref }}</a>.
+                    </p>
+                @endif
                 <p style="margin:1rem 0 0;font-size:.95rem">
                     Aparece nesta peça e quer ser retirado?<br>
                     <a href="{{ route('privacidade', ['peca' => $peca->ref]) }}#pedido">Peça aqui para o retirarmos</a>.
